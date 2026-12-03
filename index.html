@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<!-- iOS Safari / 添加到主屏幕 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="车辆调度">
+<meta name="application-name" content="车辆调度">
+<meta name="theme-color" content="#1c2420">
+<meta name="format-detection" content="telephone=yes">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231c2420'/%3E%3Ctext x='90' y='118' font-size='92' text-anchor='middle'%3E%F0%9F%9A%90%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231c2420'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E%F0%9F%9A%90%3C/text%3E%3C/svg%3E">
+<title>车辆调度看板（本地版）</title>
+<style>
+:root{
+--bg:#f4f5f3; --surface:#ffffff; --surface2:#eef0ec; --line:#dde1da; --text:#1a1e1a; --muted:#6b736b; --faint:#9aa39a;
+--green:#1a7f4b; --green-bg:#e6f4ec; --amber:#9a6b00; --amber-bg:#fdf3d7; --blue:#1d5fa8; --blue-bg:#e3eefb;
+--teal:#0e766e; --teal-bg:#e0f2f0; --orange:#b45309; --orange-bg:#fdeeda; --red:#c0392b; --red-bg:#fdecea;
+--slate:#475569; --slate-bg:#e9edf2; --work:#a12c1e; --work-bg:#fbe9e5;
+--dark:#1c2420; --radius:14px;
+color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+:root{ --bg:#141816; --surface:#1e2421; --surface2:#262d29; --line:#333b36; --text:#eef1ee; --muted:#a8b0a8; --faint:#7c867c;
+--green-bg:#173527; --amber-bg:#3a3010; --blue-bg:#162c47; --teal-bg:#123330; --orange-bg:#3d2708; --red-bg:#3d1a16; --slate-bg:#26303c; --work-bg:#3d201a; color-scheme:dark;}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;cursor:pointer;touch-action:manipulation}
+input,select,textarea{-webkit-appearance:none;appearance:none}
+a{color:var(--blue)}
+.top{background:var(--dark);color:#fff;padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left))}
+.top-inner{max-width:1240px;margin:0 auto}
+.top h1{margin:0;font-size:22px;letter-spacing:.02em;font-weight:800}
+.top p{margin:6px 0 0;color:#c8d0c8;font-size:13px;line-height:1.6;max-width:720px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:1240px;margin:14px auto 0}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:10px}.stat b{font-size:24px}.stat span{font-size:12px}.top h1{font-size:20px}}
+.stat{background:#fff;color:#111;border-radius:12px;padding:12px 14px}
+@media(prefers-color-scheme:dark){.stat{background:#242b27;color:#fff}}
+.stat b{font-size:28px;line-height:1;display:block}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.warn b{color:var(--red)}
+.wrap{max-width:1240px;margin:0 auto;padding:14px calc(12px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+@media(max-width:640px){.toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 10px;margin:-4px 0 10px}.toolbar .btn{flex:1 1 auto;justify-content:center}.toolbar .search{flex:1 1 100%;order:5}}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:0 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.btn.primary{background:#1a7f4b;color:#fff;border-color:#1a7f4b}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.small{min-height:40px;padding:0 12px;font-size:13px}
+.btn.danger{color:var(--red)}
+.search{flex:1;min-width:180px}
+.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:var(--surface);color:var(--text);font-size:16px}
+.ios-bar{display:none;background:#fff7e6;border:1px solid #e8c87a;color:#5c4300;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.7}
+@media(prefers-color-scheme:dark){.ios-bar{background:#2e260e;border-color:#6b5518;color:#ffe9a8}}
+.ios-bar.show{display:block}
+.ios-bar b{font-size:15px}
+.ios-bar button{float:right;border:0;background:transparent;font-size:20px;line-height:1;min-height:32px;min-width:32px;color:inherit;padding:0}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.6;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;align-items:start}
+@media(max-width:600px){.board{grid-template-columns:1fr}}
+.col{background:var(--surface2);border-radius:16px;padding:10px;display:flex;flex-direction:column;max-height:min(76vh,860px);max-height:min(76dvh,860px)}
+@media(max-width:600px){.col{max-height:68dvh}}
+.col-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 8px;flex:none}
+.col-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 2px 2px 0;scrollbar-width:thin}
+.col-body .card:last-child{margin-bottom:2px}
+.col-body .empty{margin-bottom:2px}
+.col-head strong{font-size:14px}
+.count{background:var(--surface);border:1px solid var(--line);border-radius:999px;min-width:28px;height:28px;display:grid;place-items:center;font-size:13px;font-weight:800;padding:0 6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card.overdue{border:2px solid var(--red);background:var(--red-bg)}
+.card.contact-due{border:2px solid var(--orange);background:var(--orange-bg)}
+.card-top{display:flex;justify-content:space-between;gap:8px}
+.name{font-size:17px;font-weight:800}
+.plate{font-weight:800;background:var(--dark);color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;letter-spacing:.04em;white-space:nowrap;height:fit-content}
+.meta{font-size:13px;color:var(--muted);line-height:1.55;margin-top:3px}
+.meta a{color:inherit;text-decoration:none}
+.task{margin-top:8px;background:var(--surface2);border-radius:10px;padding:8px 9px;font-size:13.5px;line-height:1.6}
+.task b{font-size:14px}
+.badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.b-idle{background:var(--green-bg);color:var(--green)}.b-standby{background:var(--amber-bg);color:var(--amber)}.b-assigned{background:var(--orange-bg);color:var(--orange)}.b-enroute{background:var(--blue-bg);color:var(--blue)}.b-arrived{background:var(--teal-bg);color:var(--teal)}.b-working{background:var(--work-bg);color:var(--work)}.b-returning{background:var(--slate-bg);color:var(--slate)}.b-over{background:var(--red-bg);color:var(--red)}
+.loc{margin-top:8px;background:var(--amber-bg);border-radius:10px;padding:7px 9px;font-size:13.5px;line-height:1.5}
+.loc b{font-size:14px}
+.loc-none{background:var(--surface2);color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}
+.flow span{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:12px;color:var(--muted);font-weight:700}
+.flow span.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:40px;color:var(--text)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.act{flex:1;min-width:64px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:14px;padding:6px 8px;white-space:nowrap}
+.act.next{background:var(--dark);color:#fff;border-color:var(--dark)}
+.act.ghost{flex:0 0 auto;min-width:44px}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:18px 10px;text-align:center;color:var(--faint);font-size:13px;line-height:1.6}
+.empty-all{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:28px 16px;text-align:center;margin-bottom:14px}
+.empty-all h2{margin:0 0 8px;font-size:18px}
+.empty-all p{color:var(--muted);line-height:1.7;margin:0 auto 14px;max-width:520px;font-size:14px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:end center;z-index:50;padding:0}
+.overlay.open{display:grid}
+@media(min-width:640px){.overlay{place-items:center;padding:16px}}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:18px calc(16px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+@media(min-width:640px){.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 4px;font-size:19px}
+.sheet.sub{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=tel],input[type=date],input[type=datetime-local],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text);min-height:48px;font-size:16px}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+textarea{min-height:110px;resize:vertical;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+.row-btns{display:flex;gap:8px;margin-top:18px;position:sticky;bottom:0;background:var(--surface);padding:10px 0 4px;z-index:2}
+.row-btns .btn{flex:1;justify-content:center}
+.parse-box{background:var(--green-bg);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;display:none;margin-top:10px}
+.history{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.history h2{font-size:16px;margin:0 0 10px}
+.hist-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6}
+.hist-item:first-of-type{border-top:none}
+.hist-item.muted{color:var(--muted);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+@media(display-mode:standalone){.dl-btn{display:none!important}}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.file-in{display:none}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:12.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="top-inner">
+<h1>🚐 车辆调度看板 · iPhone 版</h1>
+<p>专为 iPhone Safari 优化：按钮加大好点、输入不自动放大、适配刘海屏和底部小横条。谁在忙、谁空闲、谁在待命，一眼看清。数据只存这台 iPhone 的 Safari 里，换设备前先点「导出备份」。</p>
+<div class="stats">
+<div class="stat"><b id="sIdle">0</b><span>🟢 空闲可派</span></div>
+<div class="stat"><b id="sStandby">0</b><span>🟡 待命中</span></div>
+<div class="stat"><b id="sOut">0</b><span>🔵 正在忙</span></div>
+<div class="stat"><b id="sToday">0</b><span>📋 今天已完成</span></div>
+<div class="stat warn"><b id="sContact">0</b><span>⏰ 待确认就位</span></div>
+<div class="stat warn"><b id="sOver">0</b><span>🔴 已超时未结束</span></div>
+</div>
+</div>
+</header>
+
+<div class="wrap">
+<div class="ios-bar" id="iosBar"><button aria-label="关闭" onclick="hideIosBar()">×</button><b>📱 在 iPhone 上像 App 一样用：</b><br>用 <b>Safari</b> 打开本页 → 点底部分享按钮 <b>⬆️</b> → 选 <b>「添加到主屏幕」</b> → 以后点桌面图标就能全屏打开，不用每次找链接。<br><span style="opacity:.85">注意：添加到主屏幕后和 Safari 里是同一份数据，别清理 Safari 网站数据，不然记录会丢；重要时先「导出备份」。</span></div>
+<div class="toolbar">
+<button class="btn primary" onclick="openDriver()">＋ 添加司机</button>
+<button class="btn dark" onclick="openPaste()">📋 粘贴行程单派单</button>
+<button class="btn" onclick="openDispatch(null)">＋ 新建派单</button>
+<div class="search"><input id="q" type="text" placeholder="搜司机 / 车牌 / 用车人…" oninput="render()"></div>
+<button class="btn small" onclick="exportData()">导出备份</button>
+<button class="btn small" onclick="document.getElementById('imp').click()">导入备份</button>
+<input class="file-in" id="imp" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="btn small dl-btn" onclick="downloadSelf()">⬇ 下载单文件到本地</button>
+</div>
+
+<div class="hint">💡 <b>怎么用：</b>派单（=已通知司机，卡片上会打上「已通知司机 ✓」标记和通知时间）→「已就位」→「开始工作」→「工作结束」。到了<b>「工作结束」不会自动往下走</b>，会弹窗让你选：<b>继续工作</b>、<b>待命</b>或<b>收工</b>。电话号码点一下就能直接拨号。派单时填的<b>「提醒确认就位时间」</b>到点司机还没就位，卡片会橙红标出提醒你打电话确认。每列人数多了就在列里上下滑，页面不会被拉长。<br>🍎 <b>iPhone 小提示：</b>弹窗从底部弹出，点弹窗外空白处可关闭；日期/时间用系统滚轮选；如果输入时页面放大，是旧版文件，换这个新版就不会了。</div>
+
+<div id="emptyAll" class="empty-all" style="display:none">
+<h2>还没有司机，先录人</h2>
+<p>点「添加司机」把姓名、车牌、车型、电话录进去。也可以直接点「粘贴行程单派单」，把你收到的行程单整段贴进来——司机不在名单里时会自动建档。</p>
+<button class="btn primary" onclick="openDriver()">＋ 添加第一个司机</button>
+<button class="btn" onclick="openPaste()">📋 粘贴行程单</button>
+</div>
+
+<div class="board" id="board"></div>
+
+<section class="history">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<h2>历史行程</h2>
+<div style="display:flex;gap:6px">
+<button class="btn small" onclick="exportCSV()">导出表格 CSV</button>
+<button class="btn small danger" onclick="clearHistory()">清空历史</button>
+</div>
+</div>
+<div id="histList"></div>
+</section>
+</div>
+<footer>状态流程：空闲 / 待命（都记当前位置）→ 已派单（已通知司机）→ 已就位 → 工作中 → 工作结束 → 你定：继续工作 / 待命 / 收工。超过「预计回来」还没回来卡片变红；到「确认就位提醒」时间司机还没就位，卡片橙红提醒你打电话确认。<br>iOS 说明：本页在 iPhone Safari 中可直接使用，也可「添加到主屏幕」全屏打开；数据保存在本机 Safari 中，不会自动同步到电脑，跨设备请用「导出备份 / 导入备份」搬运，或在一台设备上固定使用。</footer>
+
+<!-- 司机弹窗 -->
+<div class="overlay" id="mDriver"><div class="sheet">
+<h2 id="driverTitle">添加司机</h2><div class="sub">姓名和车牌必填，电话填了可以一键拨打。</div>
+<input type="hidden" id="dId">
+<label>司机姓名 *</label><input type="text" id="dName" placeholder="例如：张师傅">
+<div class="grid2"><div><label>车牌 *</label><input type="text" id="dPlate" placeholder="例如：粤A·12345"></div>
+<div><label>车型</label><input type="text" id="dCar" placeholder="例如：腾势D9 / 别克GL8"></div></div>
+<label>司机电话</label><input type="tel" id="dPhone" placeholder="手机号">
+<label>现在所在位置</label><input type="text" id="dLoc" placeholder="例如：珠海机场 / 公司车库 / 家里（空闲、待命时看这个找人）">
+<label>备注</label><input type="text" id="dNote" placeholder="例如：住机场附近、能跑长途（可选）">
+<div class="row-btns"><button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="saveDriver()">保存司机</button></div>
+<div id="delDriverWrap" style="margin-top:10px;display:none"><button class="btn danger" style="width:100%;justify-content:center" onclick="deleteDriver()">删除这位司机</button></div>
+</div></div>
+
+<!-- 派单弹窗 -->
+<div class="overlay" id="mDispatch"><div class="sheet">
+<h2>新建派单</h2><div class="sub">按行程单填就行，没有的时间可以先空着，后面再补。</div>
+<input type="hidden" id="tParsedCar"><input type="hidden" id="tParsedDriverPhone">
+<label>派给哪位司机 *</label><select id="tDriver"></select>
+<div class="grid2"><div><label>日期</label><input type="date" id="tDate"></div>
+<div><label>用车人 / 单位</label><input type="text" id="tClient" placeholder="例如：航天科技集团"></div></div>
+<label>行程 *</label><input type="text" id="tRoute" placeholder="例如：珠海机场 接机（航班 CZ3732）">
+<div class="grid2"><div><label>联系人</label><input type="text" id="tContact" placeholder="姓名"></div>
+<div><label>联系人电话</label><input type="tel" id="tContactPhone" placeholder="手机号"></div></div>
+<div class="grid2"><div><label>计划出发（去就位）</label><input type="datetime-local" id="tPlan"></div>
+<div><label>要求就位时间（提前到）</label><input type="datetime-local" id="tArriveBy"></div></div>
+<div class="grid2"><div><label>工作开始时间</label><input type="datetime-local" id="tStartAt"></div>
+<div><label>预计回来</label><input type="datetime-local" id="tExpect"></div></div>
+<label>提醒确认就位时间（提前打电话问司机到没到）</label><input type="datetime-local" id="tContactAt">
+<div class="quick"><button type="button" onclick="setContactOffset(15)">就位前 15 分钟提醒我</button><button type="button" onclick="setContactOffset(30)">就位前 30 分钟提醒我</button><button type="button" onclick="setContactOffset(60)">就位前 1 小时提醒我</button></div>
+<div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:6px">按「要求就位时间」往前推；没填就位时间时按「工作开始时间」推。到点司机还没报就位，卡片会标出「该确认就位了」。</div>
+<label>备注 / 下一单安排</label><input type="text" id="tNote" placeholder="例如：送完直接去高铁站等下一单（可选）">
+<div class="row-btns"><button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="saveDispatch()">确认派单</button></div>
+</div></div>
+
+<!-- 粘贴行程单弹窗 -->
+<div class="overlay" id="mPaste"><div class="sheet">
+<h2>粘贴行程单</h2><div class="sub">把收到的行程单整段粘贴进来，自动认日期、用车人、联系人、行程、车型、车牌、司机、电话，还有<b>工作时间段</b>（如 9:00-18:00、上午9点到下午6点）——开始时间会填到「工作开始时间」、结束时间填到「预计回来」，并自动往前 30 分钟设好「确认就位提醒」。认完检查一下再派，认错了在派单页改。</div>
+<textarea id="pasteText" placeholder="把派车单整段贴进来，例如：&#10;【日期】：12月3日&#10;【时间】：9:00-18:00&#10;【用车人】：航天科技集团&#10;【联系人】：陈晨 15160878203&#10;【行程】：珠海机场(航班号：CZ3732)&#10;【车型】：腾势D9&#10;车牌：粤AGH1009&#10;司机：吴忠林&#10;电话：17774413150"></textarea>
+<div class="parse-box" id="parseBox"></div>
+<div class="row-btns"><button class="btn" onclick="closeAll()">取消</button><button class="btn" onclick="doParse()">识别一下</button><button class="btn primary" onclick="parseAndGo()">识别并去派单 →</button></div>
+</div></div>
+
+<!-- 确认弹窗（替代系统 confirm） -->
+<div class="overlay" id="mConfirm"><div class="sheet">
+  <h2>请确认</h2><div class="sub" id="confirmMsg" style="font-size:14.5px;color:var(--text)"></div>
+  <div class="row-btns"><button class="btn" onclick="closeConfirm()">再想想</button><button class="btn primary" id="confirmYes" onclick="doConfirmYes()">确定</button></div>
+</div></div>
+
+<!-- 改时间弹窗：预计回来 + 确认就位提醒 -->
+<div class="overlay" id="mTime"><div class="sheet">
+  <h2>改时间</h2><div class="sub">提醒确认就位：到点司机还没报就位，卡片会提醒你打电话问他到没到。预计回来：超过这个时间还没回来，卡片会标红提醒。留空保存就是清除对应时间。</div>
+  <input type="hidden" id="timeTaskId">
+  <label>提醒确认就位时间</label><input type="datetime-local" id="timeContact">
+  <label>工作开始时间</label><input type="datetime-local" id="timeStart">
+  <label>预计回来时间（工作结束）</label><input type="datetime-local" id="timeVal">
+  <div class="row-btns"><button class="btn" onclick="closeAll()">取消</button><button class="btn" onclick="clearExpect()">都清除</button><button class="btn primary" onclick="saveExpect()">保存</button></div>
+</div></div>
+
+<!-- 更新位置弹窗 -->
+<div class="overlay" id="mLoc"><div class="sheet">
+  <h2>司机现在在哪</h2><div class="sub">空闲和待命的司机靠这个找人：他挪了地方、或者你刚问到他在哪，就顺手更新一下。</div>
+  <input type="hidden" id="locDriverId">
+  <label>当前位置</label><input type="text" id="locVal" placeholder="例如：珠海机场 / 金湾 / 公司车库 / 家里">
+  <div class="quick" id="locQuick"></div>
+  <div class="row-btns"><button class="btn" onclick="closeAll()">取消</button><button class="btn" onclick="clearLoc()">清除位置</button><button class="btn primary" onclick="saveLoc()">保存位置</button></div>
+</div></div>
+
+<!-- 工作结束后安排弹窗：继续工作 / 待命 / 收工 -->
+<div class="overlay" id="mAfter"><div class="sheet">
+  <h2 id="afterTitle">工作结束了，接下来？</h2><div class="sub">这一步不会自动推进，由你来定：还要接着干就选「继续工作」回到工作中；这一段结束了、让他原地等下一趟就选「待命」并填上他现在在哪；今天到此为止就选「收工」。先不选也没关系，卡片上会一直留着这三个按钮。</div>
+  <input type="hidden" id="afterTaskId">
+  <label>他现在在哪（选待命 / 收工时记下，方便找人）</label><input type="text" id="afterLoc" placeholder="例如：珠海机场 / 客户楼下 / 公司车库">
+  <div class="quick" id="afterQuick"></div>
+  <div class="row-btns"><button class="btn" onclick="closeAll()">先不选</button><button class="btn primary" onclick="continueWork()">🔧 继续工作</button></div>
+  <div class="row-btns"><button class="btn" style="background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bg)" onclick="finishStandby()">🟡 待命</button><button class="btn dark" onclick="finishOffDuty()">✓ 收工</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY='dispatch_board_local_v1';
+var STATUSES=[
+{id:'idle',label:'空闲',color:'#1a7f4b',badge:'b-idle'},
+{id:'standby',label:'待命',color:'#9a6b00',badge:'b-standby'},
+{id:'assigned',label:'已派单 · 已通知',color:'#b45309',badge:'b-assigned'},
+{id:'arrived',label:'已就位',color:'#0e766e',badge:'b-arrived'},
+{id:'working',label:'工作中',color:'#a12c1e',badge:'b-working'},
+{id:'returning',label:'工作结束 · 待安排',color:'#475569',badge:'b-returning'}
+];
+var FLOW=['assigned','arrived','working','returning'];
+var FLOW_LABEL={assigned:'已通知',arrived:'已就位',working:'工作中',returning:'工作结束'};
+var NEXT={assigned:{to:'arrived',label:'📍 已就位'},arrived:{to:'working',label:'🔧 开始工作'},working:{to:'returning',label:'✓ 工作结束'}};
+var QUICK_LOCS=['珠海机场','珠海站（高铁站）','拱北口岸','公司车库','家里'];
+var state={drivers:[],tasks:[]};
+try{var raw=localStorage.getItem(KEY); if(raw){var p=JSON.parse(raw); if(p&&p.drivers) state=p;}}catch(e){}
+/* 数据规范化：导入的名单/备份里，司机 id 可能是数字或缺失，而下拉框和按钮传回的永远是字符串。
+   类型对不上时任务和司机匹配不上，派单会存进去却不显示在任何一列。这里统一成字符串并补缺。 */
+function normalizeState(){
+if(!Array.isArray(state.drivers))state.drivers=[];
+if(!Array.isArray(state.tasks))state.tasks=[];
+var seen={};
+state.drivers.forEach(function(d){
+d.id=(d.id===undefined||d.id===null||d.id==='')?uid():String(d.id);
+while(seen[d.id])d.id=uid();
+seen[d.id]=1;
+if(d.mode!=='standby'&&d.mode!=='idle')d.mode=d.mode||'';
+});
+state.tasks.forEach(function(t){
+if(t.id===undefined||t.id===null||t.id==='')t.id=uid(); else t.id=String(t.id);
+if(t.driverId!==undefined&&t.driverId!==null)t.driverId=String(t.driverId);
+if(t.status==='enroute'){t.status='arrived';if(!t.arrivedAt)t.arrivedAt=t.departAt||new Date().toISOString();}
+if(['assigned','arrived','working','returning','done','cancelled'].indexOf(t.status)<0)t.status='assigned';
+if(!t.notifiedAt&&t.createdAt)t.notifiedAt=t.createdAt;
+});
+}
+normalizeState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
+function activeTask(driverId){var sid=String(driverId);for(var i=0;i<state.tasks.length;i++){var t=state.tasks[i];if(String(t.driverId)===sid&&t.status!=='done'&&t.status!=='cancelled')return t;}return null;}
+function driverStatus(d){var t=activeTask(d.id);if(t){return FLOW.indexOf(t.status)>-1?t.status:'assigned';}return d.mode==='standby'?'standby':'idle';}
+function findDriver(id){var r=null,sid=String(id);state.drivers.forEach(function(x){if(String(x.id)===sid)r=x;});return r;}
+function findTask(id){var r=null,sid=String(id);state.tasks.forEach(function(x){if(String(x.id)===sid)r=x;});return r;}
+function isOverdue(t){if(!t||!t.expectedReturn||t.status==='done'||t.status==='cancelled'||t.status==='returning')return false;return new Date(t.expectedReturn).getTime()<Date.now();}
+function contactDue(t){if(!t||!t.contactAt||t.contactedAt)return false;if(t.status!=='assigned')return false;return new Date(t.contactAt).getTime()<=Date.now();}
+function arrivalLate(t){if(!t||!t.arriveBy||t.status!=='assigned')return false;return new Date(t.arriveBy).getTime()<=Date.now();}
+function fmt(dt){if(!dt)return'';var d=new Date(dt);if(isNaN(d))return dt;return (d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function fmtShort(dt){if(!dt)return'';var d=new Date(dt);if(isNaN(d))return'';return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+
+function render(){
+var q=(document.getElementById('q').value||'').trim().toLowerCase();
+var idle=0,standby=0,out=0,over=0,dueContact=0;
+var todayStr=new Date().toDateString();
+var todayDone=state.tasks.filter(function(t){return t.status==='done'&&t.completedAt&&new Date(t.completedAt).toDateString()===todayStr;}).length;
+state.drivers.forEach(function(d){var s=driverStatus(d);if(s==='idle')idle++;else if(s==='standby')standby++;else out++;var t=activeTask(d.id);if(isOverdue(t))over++;if(contactDue(t)||arrivalLate(t))dueContact++;});
+document.getElementById('sIdle').textContent=idle;
+document.getElementById('sStandby').textContent=standby;
+document.getElementById('sOut').textContent=out;
+document.getElementById('sToday').textContent=todayDone;
+document.getElementById('sContact').textContent=dueContact;
+document.getElementById('sOver').textContent=over;
+document.getElementById('emptyAll').style.display=state.drivers.length===0?'block':'none';
+var board=document.getElementById('board');board.innerHTML='';
+STATUSES.forEach(function(st){
+var list=state.drivers.filter(function(d){
+if(driverStatus(d)!==st.id)return false;
+if(!q)return true;
+var t=activeTask(d.id);
+var hay=(d.name+' '+(d.plate||'')+' '+(d.car||'')+' '+(d.location||'')+' '+((t&&t.client)||'')+' '+((t&&t.route)||'')).toLowerCase();
+return hay.indexOf(q)>-1;
+});
+var col=document.createElement('div');col.className='col';
+var h='<div class="col-head"><strong><span class="dot" style="background:'+st.color+'"></span>'+st.label+'</strong><span class="count">'+list.length+'</span></div>';
+h+='<div class="col-body">';
+if(list.length===0)h+='<div class="empty">暂无司机</div>';
+list.forEach(function(d){h+=cardHTML(d,st);});
+h+='</div>';
+col.innerHTML=h;board.appendChild(col);
+});
+// history
+var done=state.tasks.filter(function(t){return t.status==='done'||t.status==='cancelled';}).slice().sort(function(a,b){return (b.completedAt||'')<(a.completedAt||'')?-1:1;}).slice(0,60);
+var hl=document.getElementById('histList');
+if(done.length===0){hl.innerHTML='<div style="color:var(--muted);font-size:13.5px;padding:8px 0">还没有历史行程。到「工作结束」后选了待命或收工，单子会记到这里。</div>';}
+else{
+hl.innerHTML=done.map(function(t){
+var d=state.drivers.filter(function(x){return String(x.id)===String(t.driverId);})[0];
+var nm=d?d.name:(t.driverName||'已删除司机');
+return '<div class="hist-item"><div><b>'+esc(nm)+'</b> · '+esc(t.route||'')+'<div class="muted">'+esc(t.client||'')+' '+(t.dateStr?esc(t.dateStr)+' · ':'')+'出发 '+(t.departAt?fmt(t.departAt):'—')+(t.arrivedAt?' · 就位 '+fmt(t.arrivedAt):'')+(t.contactAt?' · 确认就位提醒 '+fmt(t.contactAt)+(t.contactedAt?'（已提醒司机 '+fmt(t.contactedAt)+'）':''):'')+(t.workAt?' · 开工 '+fmt(t.workAt):'')+(t.returnAt?' · 工作结束 '+fmt(t.returnAt):'')+' · 办结 '+(t.completedAt?fmt(t.completedAt):'—')+(t.endNote?' · '+esc(t.endNote):'')+(t.status==='cancelled'?' · 已取消':'')+'</div></div><span class="badge '+(t.status==='cancelled'?'b-over':'b-idle')+'">'+(t.status==='cancelled'?'已取消':'已完成')+'</span></div>';
+}).join('');
+}
+}
+function flowHTML(t){
+var cur=FLOW.indexOf(t.status);if(cur<0)return'';
+var h='<div class="flow">';
+FLOW.forEach(function(s,i){h+='<span class="'+(i<=cur?'on':'')+'">'+FLOW_LABEL[s]+'</span>';});
+return h+'</div>';
+}
+function cardHTML(d,st){
+var t=activeTask(d.id);var over=isOverdue(t);var cdue=contactDue(t);var late=arrivalLate(t);var needCheck=cdue||late;
+var h='<div class="card'+(over?' overdue':needCheck?' contact-due':'')+'">';
+h+='<div class="card-top"><div class="name">'+esc(d.name)+'</div>'+(d.plate?'<div class="plate">'+esc(d.plate)+'</div>':'')+'</div>';
+h+='<div class="meta">'+esc(d.car||'未填车型')+(d.phone?' · <a href="tel:'+esc(d.phone)+'">📞 '+esc(d.phone)+'</a>':'')+(d.note?'<br>'+esc(d.note):'')+'</div>';
+if(t){
+h+=flowHTML(t);
+var nAt=t.notifiedAt||t.createdAt;
+if(nAt)h+='<div style="margin-top:8px"><span class="badge b-assigned" style="font-size:13px;padding:4px 10px">✉️ 已通知司机 ✓ · '+fmt(nAt)+'</span></div>';
+else h+='<div style="margin-top:8px"><span class="badge b-over" style="font-size:13px;padding:4px 10px">⚠️ 还没标记通知司机</span></div>';
+if(t.status==='assigned'&&late&&!cdue){
+h+='<div style="margin-top:6px"><span class="badge b-over" style="font-size:13px;padding:4px 10px">⏰ 已过要求就位时间，司机还没报就位！'+(d.phone?' <a href="tel:'+esc(d.phone)+'" style="color:inherit;text-decoration:underline">点这里拨打 '+esc(d.phone)+'</a>':'')+'</span></div>';
+}
+if(t.contactAt&&t.status==='assigned'){
+if(t.contactedAt)h+='<div style="margin-top:6px"><span class="badge b-idle" style="font-size:13px;padding:4px 10px">📞 已提醒司机确认就位 ✓ · '+fmt(t.contactedAt)+'</span></div>';
+else if(cdue)h+='<div style="margin-top:6px"><span class="badge b-over" style="font-size:13px;padding:4px 10px">⏰ 该确认司机就位了！司机还没报就位（提醒 '+fmt(t.contactAt)+'）'+(d.phone?' <a href="tel:'+esc(d.phone)+'" style="color:inherit;text-decoration:underline">点这里拨打 '+esc(d.phone)+'</a>':'')+'</span></div>';
+else h+='<div style="margin-top:6px"><span class="badge b-enroute" style="font-size:13px;padding:4px 10px">⏰ 确认就位提醒：'+fmt(t.contactAt)+' 打电话问司机到没到</span></div>';
+} else if(t.contactAt&&t.contactedAt){
+h+='<div style="margin-top:6px"><span class="badge b-idle" style="font-size:13px;padding:4px 10px">📞 已提醒司机确认就位 ✓ · '+fmt(t.contactedAt)+'</span></div>';
+}
+h+='<div class="task"><b>'+esc(t.route||'未填行程')+'</b>';
+if(t.client)h+='<br>用车人：'+esc(t.client);
+if(t.contact)h+='<br>联系人：'+esc(t.contact)+(t.contactPhone?' <a href="tel:'+esc(t.contactPhone)+'">'+esc(t.contactPhone)+'</a>':'');
+if(t.dateStr)h+='<br>日期：'+esc(t.dateStr);
+if(t.createdAt)h+='<br>已通知司机：'+fmt(t.createdAt);
+if(t.plannedDepart)h+='<br>计划出发：'+fmt(t.plannedDepart);
+if(t.arriveBy)h+='<br>要求就位：'+fmt(t.arriveBy);
+if(t.departAt)h+='<br>实际出发：'+fmt(t.departAt);
+if(t.arrivedAt)h+='<br>就位时间：'+fmt(t.arrivedAt);
+if(t.startAt)h+='<br>工作开始：'+fmt(t.startAt);
+if(t.startAt&&t.expectedReturn)h+='<br>工作时段：'+fmt(t.startAt)+' — '+fmt(t.expectedReturn);
+if(t.contactAt)h+='<br>确认就位提醒：'+fmt(t.contactAt)+(t.contactedAt?'（已提醒司机 '+fmt(t.contactedAt)+'）':(t.status==='assigned'?'（还没报就位前到点会提醒你）':''));
+if(t.workAt)h+='<br>开工时间：'+fmt(t.workAt);
+if(t.returnAt)h+='<br>工作结束时间：'+fmt(t.returnAt);
+if(t.continueCount)h+='<br>已续接继续工作：'+t.continueCount+' 次';
+if(t.expectedReturn)h+='<br>预计工作结束 / 回来：'+fmt(t.expectedReturn);
+if(t.note)h+='<br>备注：'+esc(t.note);
+h+='</div>';
+if(over)h+='<div style="margin-top:8px"><span class="badge b-over">🔴 已过预计结束时间还没结束，注意跟进</span></div>';
+if(t.status==='returning')h+='<div style="margin-top:8px"><span class="badge b-returning" style="font-size:13px;padding:4px 10px">✓ 工作已结束，等你安排：继续工作 / 待命 / 收工</span></div>';
+var nx=NEXT[t.status];
+h+='<div class="actions">';
+if(t.status==='returning'){
+h+='<button class="act next" onclick="continueWorkById(\''+t.id+'\')">🔧 继续工作</button>';
+h+='<button class="act" style="background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bg);font-weight:700" onclick="openAfterById(\''+t.id+'\')">🟡 待命</button>';
+h+='<button class="act" onclick="openAfterById(\''+t.id+'\')">✓ 收工</button>';
+}else if(nx)h+='<button class="act next" onclick="advance(\''+t.id+'\')">'+nx.label+'</button>';
+if(t.contactAt&&!t.contactedAt&&t.status==='assigned')h+='<button class="act ghost" onclick="markContacted(\''+t.id+'\')" title="你已经打电话提醒/问过司机就位没有，点一下记上">📞 已提醒司机</button>';
+h+='<button class="act ghost" onclick="editExpect(\''+t.id+'\')" title="改确认就位提醒 / 工作时间 / 预计回来时间">🕐 改时间</button>';
+h+='<button class="act ghost" onclick="cancelTask(\''+t.id+'\')">取消单</button></div>';
+}else if(st.id==='standby'){
+if(d.location)h+='<div class="loc">📍 待命位置：<b>'+esc(d.location)+'</b>'+(d.locAt?'<br><span style="color:var(--muted);font-size:12px">更新于 '+fmt(d.locAt)+'</span>':'')+'</div>';
+else h+='<div class="loc loc-none">📍 还没记他在哪，点下面「位置」补上</div>';
+h+='<div class="actions"><button class="act next" onclick="openDispatch(\''+d.id+'\')">＋ 派单</button><button class="act ghost" onclick="openLoc(\''+d.id+'\')">📍 位置</button><button class="act ghost" onclick="setFree(\''+d.id+'\')">转空闲</button><button class="act ghost" onclick="openDriver(\''+d.id+'\')">编辑</button></div>';
+}else{
+if(d.location)h+='<div class="loc">📍 现在在：<b>'+esc(d.location)+'</b>'+(d.locAt?'<br><span style="color:var(--muted);font-size:12px">更新于 '+fmt(d.locAt)+'</span>':'')+'</div>';
+else h+='<div class="loc loc-none">📍 还没记他在哪，点下面「位置」补上</div>';
+h+='<div class="actions"><button class="act next" onclick="openDispatch(\''+d.id+'\')">＋ 派单</button><button class="act ghost" onclick="openLoc(\''+d.id+'\')">📍 位置</button><button class="act ghost" onclick="setStandby(\''+d.id+'\')">转待命</button><button class="act ghost" onclick="openDriver(\''+d.id+'\')">编辑</button></div>';
+}
+h+='</div>';return h;
+}
+function advance(taskId){
+var t=findTask(taskId);if(!t)return;
+var nx=NEXT[t.status];if(!nx)return;var now=new Date().toISOString();
+if(nx.to==='arrived'){t.arrivedAt=now;var dd=findDriver(t.driverId);if(dd&&t.route){dd.location=t.route.split(/[（(\s]/)[0]||t.route;dd.locAt=now;}}
+if(nx.to==='working'&&!t.workAt)t.workAt=now;
+if(nx.to==='returning'){t.returnAt=now;t.status='returning';save();render();openAfter(t);return;}
+t.status=nx.to;toast('状态已更新：'+FLOW_LABEL[nx.to]);
+save();render();
+}
+/* 工作结束后的分支：继续工作 / 待命 / 收工（不自动推进） */
+function continueWorkById(taskId){
+var t=findTask(taskId);if(!t||t.status!=='returning')return;
+t.status='working';t.continueCount=(t.continueCount||0)+1;t.lastContinueAt=new Date().toISOString();
+save();closeAll();render();toast('已安排继续工作，司机回到「工作中」');
+}
+function continueWork(){continueWorkById(document.getElementById('afterTaskId').value);}
+function openAfterById(taskId){var t=findTask(taskId);if(t)openAfter(t);}
+function quickHTML(inputId){
+return QUICK_LOCS.map(function(x){return '<button type="button" onclick="document.getElementById(\''+inputId+'\').value=this.textContent">'+esc(x)+'</button>';}).join('');
+}
+function openAfter(t){
+closeAll();
+var d=findDriver(t.driverId);
+document.getElementById('afterTitle').textContent=(d?d.name:'司机')+' 工作结束了，接下来？';
+document.getElementById('afterTaskId').value=t.id;
+document.getElementById('afterLoc').value=(d&&d.location)||'';
+document.getElementById('afterQuick').innerHTML=quickHTML('afterLoc');
+document.getElementById('mAfter').classList.add('open');
+}
+function finishTask(taskId,mode){
+var t=findTask(taskId);if(!t)return;var now=new Date().toISOString();
+var d=findDriver(t.driverId);
+var loc=document.getElementById('afterLoc').value.trim();
+t.status='done';t.completedAt=now;
+if(mode==='standby'){
+if(d){d.mode='standby';if(loc){d.location=loc;d.locAt=now;}}
+t.endNote='工作结束后待命'+(loc?'（'+loc+'）':'');
+toast('已记入历史，'+(d?d.name:'司机')+' 转待命'+(loc?'：'+loc:''));
+}else{
+if(d){d.mode='idle';if(loc){d.location=loc;d.locAt=now;}}
+t.endNote='工作结束后收工';
+toast('已收工，单子已记入历史 ✓');
+}
+save();closeAll();render();
+}
+function finishStandby(){finishTask(document.getElementById('afterTaskId').value,'standby');}
+function finishOffDuty(){finishTask(document.getElementById('afterTaskId').value,'off');}
+/* 位置 / 待命切换 */
+function openLoc(driverId){
+closeAll();
+var d=findDriver(driverId);if(!d)return;
+document.getElementById('locDriverId').value=driverId;
+document.getElementById('locVal').value=d.location||'';
+document.getElementById('locQuick').innerHTML=quickHTML('locVal');
+document.getElementById('mLoc').classList.add('open');
+setTimeout(function(){document.getElementById('locVal').focus();},80);
+}
+function saveLoc(){
+var d=findDriver(document.getElementById('locDriverId').value);if(!d)return;
+var v=document.getElementById('locVal').value.trim();
+if(!v){toast('先填个位置，或者点「清除位置」');return;}
+d.location=v;d.locAt=new Date().toISOString();
+save();closeAll();render();toast(d.name+' 现在在：'+v);
+}
+function clearLoc(){
+var d=findDriver(document.getElementById('locDriverId').value);if(!d)return;
+d.location='';d.locAt='';
+save();closeAll();render();toast('位置已清除');
+}
+function setStandby(driverId){
+var d=findDriver(driverId);if(!d)return;
+d.mode='standby';save();render();toast(d.name+' 已转待命'+(d.location?'，在 '+d.location:'，记得补一下他在哪'));
+}
+function setFree(driverId){
+var d=findDriver(driverId);if(!d)return;
+d.mode='idle';save();render();toast(d.name+' 已转空闲');
+}
+var _confirmCb=null;
+function askConfirm(msg,cb){document.getElementById('confirmMsg').textContent=msg;_confirmCb=cb;document.getElementById('mConfirm').classList.add('open');}
+function closeConfirm(){document.getElementById('mConfirm').classList.remove('open');_confirmCb=null;}
+function doConfirmYes(){var cb=_confirmCb;document.getElementById('mConfirm').classList.remove('open');_confirmCb=null;closeAll();if(cb)cb();}
+function cancelTask(taskId){
+askConfirm('确定取消这一单吗？取消后会记入历史（标记已取消），司机回到空闲。',function(){
+state.tasks.forEach(function(x){if(String(x.id)===String(taskId)){x.status='cancelled';x.completedAt=new Date().toISOString();var dd=findDriver(x.driverId);if(dd)dd.mode='idle';}});
+save();render();toast('已取消这一单');
+});
+}
+function markContacted(taskId){
+var t=findTask(taskId);if(!t)return;
+t.contactedAt=new Date().toISOString();
+save();render();toast('已记上：提醒过司机确认就位了 ✓');
+}
+function editExpect(taskId){
+var tt=null;state.tasks.forEach(function(x){if(String(x.id)===String(taskId))tt=x;});if(!tt)return;
+closeAll();
+document.getElementById('timeTaskId').value=taskId;
+document.getElementById('timeVal').value=tt.expectedReturn?tt.expectedReturn.slice(0,16):'';
+document.getElementById('timeStart').value=tt.startAt?tt.startAt.slice(0,16):'';
+document.getElementById('timeContact').value=tt.contactAt?tt.contactAt.slice(0,16):'';
+document.getElementById('mTime').classList.add('open');
+}
+function saveExpect(){
+var taskId=document.getElementById('timeTaskId').value;var v=document.getElementById('timeVal').value;var cv=document.getElementById('timeContact').value;var sv=document.getElementById('timeStart').value;
+state.tasks.forEach(function(x){if(String(x.id)===String(taskId)){x.expectedReturn=v||'';x.startAt=sv||'';var nc=cv||'';if(x.contactAt!==nc){x.contactAt=nc;if(!nc)x.contactedAt='';}}});
+save();closeAll();render();toast('时间已更新');
+}
+function clearExpect(){
+var taskId=document.getElementById('timeTaskId').value;
+state.tasks.forEach(function(x){if(String(x.id)===String(taskId)){x.expectedReturn='';x.startAt='';x.contactAt='';x.contactedAt='';}});
+save();closeAll();render();toast('已清除这些时间');
+}
+/* 司机 */
+function openDriver(id){
+closeAll();
+document.getElementById('dId').value=id||'';
+var d=id?findDriver(id):null;
+document.getElementById('driverTitle').textContent=d?'编辑司机':'添加司机';
+document.getElementById('dName').value=d?d.name:'';document.getElementById('dPlate').value=d?d.plate:'';
+document.getElementById('dCar').value=d?(d.car||''):'';document.getElementById('dPhone').value=d?(d.phone||''):'';
+document.getElementById('dLoc').value=d?(d.location||''):'';document.getElementById('dNote').value=d?(d.note||''):'';
+document.getElementById('delDriverWrap').style.display=d?'block':'none';
+document.getElementById('mDriver').classList.add('open');
+}
+function saveDriver(){
+var name=document.getElementById('dName').value.trim(),plate=document.getElementById('dPlate').value.trim();
+if(!name||!plate){toast('姓名和车牌要填');return;}
+var id=document.getElementById('dId').value;
+var locVal=document.getElementById('dLoc').value.trim();
+var data={name:name,plate:plate,car:document.getElementById('dCar').value.trim(),phone:document.getElementById('dPhone').value.trim(),location:locVal,note:document.getElementById('dNote').value.trim()};
+if(id){state.drivers.forEach(function(x){if(String(x.id)===String(id)){var changed=x.location!==locVal;Object.assign(x,data);if(changed)x.locAt=locVal?new Date().toISOString():'';}});toast('司机信息已更新');}
+else{data.id=uid();data.mode='idle';data.locAt=locVal?new Date().toISOString():'';state.drivers.push(data);toast('司机已添加：'+name);}
+save();closeAll();render();
+}
+function deleteDriver(){
+var id=document.getElementById('dId').value;if(!id)return;
+if(activeTask(id)){toast('这位司机还有没跑完的单，先取消或等这单办结再删');return;}
+askConfirm('确定删除这位司机吗？历史行程会保留。',function(){state.drivers=state.drivers.filter(function(x){return String(x.id)!==String(id);});save();render();toast('已删除');});
+}
+/* 派单 */
+function fillDriverSelect(selId,preselect){
+var sel=document.getElementById(selId);sel.innerHTML='';
+state.drivers.forEach(function(d){var s=driverStatus(d);var lbl=s==='idle'?'（空闲）':s==='standby'?'（待命中）':'（忙碌中）';var o=document.createElement('option');o.value=d.id;o.textContent=d.name+' · '+(d.plate||'')+lbl+(d.location?' · 在 '+d.location:'');sel.appendChild(o);});
+if(preselect)sel.value=preselect;
+}
+function openDispatch(driverId,prefill){
+closeAll();
+if(state.drivers.length===0){toast('先添加司机，或者粘贴行程单自动建档');openDriver();return;}
+fillDriverSelect('tDriver',driverId||(prefill&&prefill.driverId)||null);
+var today=new Date();var iso=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+document.getElementById('tDate').value=(prefill&&prefill.dateISO)||iso;
+document.getElementById('tClient').value=(prefill&&prefill.client)||'';
+document.getElementById('tRoute').value=(prefill&&prefill.route)||'';
+document.getElementById('tContact').value=(prefill&&prefill.contact)||'';
+document.getElementById('tContactPhone').value=(prefill&&prefill.contactPhone)||'';
+document.getElementById('tPlan').value=(prefill&&prefill.planISO)||'';document.getElementById('tArriveBy').value=(prefill&&prefill.arriveByISO)||'';document.getElementById('tStartAt').value=(prefill&&prefill.startAtISO)||'';document.getElementById('tExpect').value=(prefill&&prefill.expectISO)||'';document.getElementById('tContactAt').value=(prefill&&prefill.contactAtISO)||'';
+if(!document.getElementById('tContactAt').value&&(document.getElementById('tArriveBy').value||document.getElementById('tStartAt').value))autoContactFromTimes();
+document.getElementById('tNote').value=(prefill&&prefill.timeRangeRaw)?('识别到工作时段：'+prefill.timeRangeRaw):'';
+document.getElementById('tParsedCar').value=(prefill&&prefill.car)||'';
+document.getElementById('tParsedDriverPhone').value=(prefill&&prefill.driverPhone)||'';
+document.getElementById('mDispatch').classList.add('open');
+if(prefill&&(prefill.startAtISO||prefill.expectISO))setTimeout(function(){toast('已自动填入工作时间：'+(prefill.startAtISO?fmt(prefill.startAtISO):'')+(prefill.expectISO?' — '+fmt(prefill.expectISO):''));},150);
+}
+function setContactOffset(mins){
+var base=document.getElementById('tArriveBy').value||document.getElementById('tStartAt').value||document.getElementById('tPlan').value;
+if(!base){toast('先填「要求就位时间」或「工作开始时间」，再点这个快捷按钮');return;}
+var d=new Date(base);if(isNaN(d)){toast('就位/开始时间格式不对');return;}
+d.setMinutes(d.getMinutes()-mins);
+var p=function(n){return String(n).padStart(2,'0');};
+document.getElementById('tContactAt').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+toast('确认就位提醒已设为就位前 '+mins+' 分钟');
+}
+function autoContactFromTimes(){
+var base=document.getElementById('tArriveBy').value||document.getElementById('tStartAt').value;
+if(!base||document.getElementById('tContactAt').value)return;
+var d=new Date(base);if(isNaN(d))return;d.setMinutes(d.getMinutes()-30);
+var p=function(n){return String(n).padStart(2,'0');};
+document.getElementById('tContactAt').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
+function saveDispatch(){
+var driverId=String(document.getElementById('tDriver').value||'');
+var route=document.getElementById('tRoute').value.trim();
+if(!driverId){toast('先选司机');return;}
+if(!route){toast('行程要填');return;}
+if(activeTask(driverId)){toast('这位司机手上还有单没跑完，先等这单办结或取消那一单');return;}
+var d=findDriver(driverId);
+// 粘贴派单时顺手补全司机档案里缺的车型/电话
+var pc=document.getElementById('tParsedCar').value,pp=document.getElementById('tParsedDriverPhone').value;
+if(d){if(pc&&!d.car)d.car=pc;if(pp&&!d.phone)d.phone=pp;}
+var dateVal=document.getElementById('tDate').value;
+var dateStr='';if(dateVal){var dd=new Date(dateVal+'T00:00:00');dateStr=(dd.getMonth()+1)+'月'+dd.getDate()+'日';}
+if(d)d.mode='';
+state.tasks.push({id:uid(),driverId:driverId,driverName:d?d.name:'',status:'assigned',route:route,
+client:document.getElementById('tClient').value.trim(),contact:document.getElementById('tContact').value.trim(),
+contactPhone:document.getElementById('tContactPhone').value.trim(),dateStr:dateStr,
+plannedDepart:document.getElementById('tPlan').value,arriveBy:document.getElementById('tArriveBy').value,
+startAt:document.getElementById('tStartAt').value,expectedReturn:document.getElementById('tExpect').value,
+contactAt:document.getElementById('tContactAt').value,contactedAt:'',
+note:document.getElementById('tNote').value.trim(),departAt:'',arrivedAt:'',workAt:'',returnAt:'',continueCount:0,lastContinueAt:'',endNote:'',completedAt:'',createdAt:new Date().toISOString(),notifiedAt:new Date().toISOString()});
+save();closeAll();
+// 清掉搜索框，避免残留的搜索词把刚派的单过滤掉、看起来像没派上
+document.getElementById('q').value='';
+render();toast('已派单并通知 '+(d?d.name:'司机')+' ✓，看「已派单 · 已通知」列');
+}
+/* 粘贴识别 */
+function openPaste(){closeAll();document.getElementById('parseBox').style.display='none';document.getElementById('mPaste').classList.add('open');setTimeout(function(){document.getElementById('pasteText').focus();},80);}
+function grab(text,label){
+var lines=text.split(/\n/);
+for(var i=0;i<lines.length;i++){var L=lines[i];var idx=L.indexOf(label);if(idx>-1){var rest=L.slice(idx+label.length).replace(/^[】\]：:\s]+/,'').trim();if(rest)return rest;}}
+return '';
+}
+function _pad(n){return String(n).padStart(2,'0');}
+function _convHour(h,period){h=+h;if(!period)return h;if((period==='下午'||period==='晚上')&&h<12)h+=12;if(period==='中午'&&h<11)h+=12;if(period==='凌晨'&&h===12)h=0;return h;}
+function _normTimeStr(s){if(!s)return'';return String(s).replace(/：/g,':').replace(/(\d{1,2})点半/g,'$1:30').replace(/(\d{1,2})点(\d{1,2})分?/g,'$1:$2').replace(/(\d{1,2})点(?!\d)/g,'$1:00').replace(/[—–~～]/g,'-');}
+function _makeDT(dateISO,h,m,addDays){var base=dateISO||(function(){var n=new Date();return n.getFullYear()+'-'+_pad(n.getMonth()+1)+'-'+_pad(n.getDate());})();var d=new Date(base+'T00:00:00');if(addDays)d.setDate(d.getDate()+addDays);return d.getFullYear()+'-'+_pad(d.getMonth()+1)+'-'+_pad(d.getDate())+'T'+_pad(h)+':'+_pad(m);}
+function _findRange(str){if(!str)return null;var s=_normTimeStr(str);var m=s.match(/(上午|下午|晚上|凌晨|中午)?\s*(\d{1,2}):(\d{2})\s*(?:-|\b到\b|到|至)\s*(上午|下午|晚上|凌晨|中午)?\s*(\d{1,2}):(\d{2})/);if(!m)return null;var p1=m[1]||'',p2=m[4]||p1;var sh=_convHour(m[2],p1),sm=+m[3],eh=_convHour(m[5],p2),em=+m[6];if(sh>23||eh>23||sm>59||em>59)return null;return{sh:sh,sm:sm,eh:eh,em:em,raw:_pad(sh)+':'+_pad(sm)+'-'+_pad(eh)+':'+_pad(em)};}
+function _findSingle(str){if(!str)return null;var s=_normTimeStr(str);var m=s.match(/(上午|下午|晚上|凌晨|中午)?\s*(\d{1,2}):(\d{2})/);if(!m)return null;var h=_convHour(m[2],m[1]||'');if(h>23||+m[3]>59)return null;return{h:h,m:+m[3],raw:_pad(h)+':'+_pad(+m[3])};}
+function parseText(text){
+var r={};
+r.dateRaw=grab(text,'日期');r.client=grab(text,'用车人')||grab(text,'单位');
+var contactRaw=grab(text,'联系人');
+var cm=contactRaw.match(/1[3-9]\d{9}/);r.contactPhone=cm?cm[0]:'';r.contact=contactRaw.replace(/1[3-9]\d{9}/,'').trim();
+r.route=grab(text,'行程');r.car=grab(text,'车型');
+r.plate=grab(text,'车牌');r.driverName=grab(text,'司机');
+var phoneRaw=grab(text,'电话');var pm=phoneRaw.match(/1[3-9]\d{9}/);r.driverPhone=pm?pm[0]:(phoneRaw||'');
+if(!r.driverPhone){var all=text.match(/1[3-9]\d{9}/g)||[];var others=all.filter(function(x){return x!==r.contactPhone;});if(others.length)r.driverPhone=others[others.length-1];}
+// 日期转 ISO：支持 12月3日 / 2026-12-03 / 12/3；没写日期时也扫全文的年月日
+var dateSrc=r.dateRaw||text;
+var now=new Date(),y=now.getFullYear(),mo='',da='';
+var m1=dateSrc.match(/(\d{4})[-年\/](\d{1,2})[-月\/](\d{1,2})/);var m2=dateSrc.match(/(\d{1,2})月(\d{1,2})日/);var m3=(r.dateRaw||'').match(/^(\d{1,2})[-\/](\d{1,2})$/);
+if(m1){y=+m1[1];mo=+m1[2];da=+m1[3];}else if(m2){mo=+m2[1];da=+m2[2];}else if(m3){mo=+m3[1];da=+m3[2];}
+if(mo&&da)r.dateISO=y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0');
+else r.dateISO=now.getFullYear()+'-'+_pad(now.getMonth()+1)+'-'+_pad(now.getDate());
+// —— 工作时间段识别 ——
+// 优先看带标签的时间行，其次扫全文找「X:XX-X:XX / X点到X点」这样的区间
+r.timeRaw=grab(text,'用车时间')||grab(text,'工作时间')||grab(text,'服务时间')||grab(text,'行程时间')||grab(text,'时间');
+var range=_findRange(r.timeRaw)||_findRange(text);
+if(range){
+r.timeRangeRaw=range.raw;
+r.startAtISO=_makeDT(r.dateISO,range.sh,range.sm,0);
+var endAdd=(range.eh*60+range.em<=(range.sh*60+range.sm))?1:0;
+r.expectISO=_makeDT(r.dateISO,range.eh,range.em,endAdd);
+if(endAdd)r.timeRangeRaw+='（结束为次日）';
+}
+// 单个 labeled 时间：开始/结束/就位/出发，补上区间没覆盖的
+var startLbl=grab(text,'开始时间')||grab(text,'开工时间');
+var endLbl=grab(text,'结束时间')||grab(text,'预计回来')||grab(text,'回来时间');
+var arriveLbl=grab(text,'就位时间')||grab(text,'到达时间')||grab(text,'集合时间');
+var planLbl=grab(text,'出发时间');
+if(!r.startAtISO&&startLbl){var s1=_findSingle(startLbl)||_findRange(startLbl);if(s1&&s1.h!==undefined)r.startAtISO=_makeDT(r.dateISO,s1.h,s1.m,0);else if(s1&&s1.sh!==undefined)r.startAtISO=_makeDT(r.dateISO,s1.sh,s1.sm,0);}
+if(!r.expectISO&&endLbl){var e1=_findSingle(endLbl);if(e1)r.expectISO=_makeDT(r.dateISO,e1.h,e1.m,0);}
+if(arriveLbl){var a1=_findSingle(arriveLbl);if(a1)r.arriveByISO=_makeDT(r.dateISO,a1.h,a1.m,0);}
+if(planLbl){var p1=_findSingle(planLbl);if(p1)r.planISO=_makeDT(r.dateISO,p1.h,p1.m,0);}
+// 区间有了但没单独写就位时间时，就位提醒由派单页按开始时间自动往前30分钟生成（见 openDispatch）
+return r;
+}
+function showParse(r){
+var box=document.getElementById('parseBox');
+var rows=[];
+if(r.dateRaw)rows.push('日期：'+esc(r.dateRaw));if(r.client)rows.push('用车人：'+esc(r.client));
+if(r.contact||r.contactPhone)rows.push('联系人：'+esc(r.contact)+' '+esc(r.contactPhone));
+if(r.route)rows.push('行程：'+esc(r.route));if(r.car)rows.push('车型：'+esc(r.car));
+if(r.plate)rows.push('车牌：'+esc(r.plate));if(r.driverName)rows.push('司机：'+esc(r.driverName));if(r.driverPhone)rows.push('司机电话：'+esc(r.driverPhone));
+if(r.timeRangeRaw)rows.push('🕐 <b>工作时段：'+esc(r.timeRangeRaw)+'</b> → 工作开始 '+(r.startAtISO?esc(fmt(r.startAtISO)):'')+'，预计回来 '+(r.expectISO?esc(fmt(r.expectISO)):''));
+else if(r.startAtISO||r.expectISO)rows.push('🕐 时间：'+(r.startAtISO?'工作开始 '+esc(fmt(r.startAtISO))+' ':'')+(r.expectISO?'预计回来 '+esc(fmt(r.expectISO)):''));
+if(r.arriveByISO)rows.push('📍 要求就位：'+esc(fmt(r.arriveByISO)));
+if(r.planISO)rows.push('🚐 计划出发：'+esc(fmt(r.planISO)));
+if(!r.timeRangeRaw&&!r.startAtISO&&!r.expectISO)rows.push('🕐 工作时间：没认出来（单子里没写几点到几点，或格式少见）— 派单页里可以手填');
+box.innerHTML=rows.length?('<b>识别到了：</b><br>'+rows.join('<br>')):'没认出什么内容，检查一下粘贴的格式，或者直接点「新建派单」手填。';
+box.style.display='block';return rows.length>0;
+}
+function doParse(){var t=document.getElementById('pasteText').value;if(!t.trim()){toast('先把行程单粘贴进来');return;}showParse(parseText(t));}
+function parseAndGo(){
+var t=document.getElementById('pasteText').value;if(!t.trim()){toast('先把行程单粘贴进来');return;}
+var r=parseText(t);
+// 找司机：先按姓名，再按车牌
+var d=null;
+if(r.driverName)d=state.drivers.filter(function(x){return x.name===r.driverName;})[0];
+if(!d&&r.plate)d=state.drivers.filter(function(x){return (x.plate||'').replace(/\s/g,'')===r.plate.replace(/\s/g,'');})[0];
+if(!d&&r.driverName){
+d={id:uid(),name:r.driverName,plate:r.plate||'待补车牌',car:r.car||'',phone:r.driverPhone||'',note:'',mode:'idle',location:'',locAt:''};
+state.drivers.push(d);save();toast('新司机 '+r.driverName+' 已自动建档');
+}
+closeAll();
+openDispatch(d?d.id:null,{dateISO:r.dateISO,client:r.client,route:r.route,contact:r.contact,contactPhone:r.contactPhone,car:r.car,driverPhone:r.driverPhone,startAtISO:r.startAtISO,expectISO:r.expectISO,arriveByISO:r.arriveByISO,planISO:r.planISO,timeRangeRaw:r.timeRangeRaw});
+if(d&&activeTask(d.id))toast('注意：'+d.name+' 手上还有一单没跑完');
+}
+/* 备份 / 导出 */
+function exportData(){
+var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='调度看板备份-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('备份已下载，换设备时用它导入');
+}
+function importData(ev){
+var f=ev.target.files[0];if(!f)return;var rd=new FileReader();
+rd.onload=function(){try{var p=JSON.parse(rd.result);if(!p||!Array.isArray(p.drivers)||!Array.isArray(p.tasks))throw 0;
+askConfirm('导入会覆盖当前看板里的全部数据，确定吗？',function(){state=p;normalizeState();save();render();toast('导入成功 ✓');});}catch(e){toast('这个文件认不出来，没导入');}};
+rd.readAsText(f);ev.target.value='';
+}
+function exportCSV(){
+var done=state.tasks.filter(function(t){return t.status==='done';});
+if(!done.length){toast('还没有已完成的行程可导出');return;}
+var rows=[['司机','车牌','日期','用车人','行程','联系人','联系电话','工作开始(计划)','预计工作结束(计划)','实际出发','就位','确认就位提醒时间','已提醒司机时间','开工','工作结束','续接继续工作次数','办结','收尾']];
+done.forEach(function(t){var d=state.drivers.filter(function(x){return String(x.id)===String(t.driverId);})[0];
+rows.push([t.driverName||(d?d.name:''),d?d.plate:'',t.dateStr||'',t.client||'',t.route||'',t.contact||'',t.contactPhone||'',t.startAt?fmt(t.startAt):'',t.expectedReturn?fmt(t.expectedReturn):'',t.departAt?fmt(t.departAt):'',t.arrivedAt?fmt(t.arrivedAt):'',t.contactAt?fmt(t.contactAt):'',t.contactedAt?fmt(t.contactedAt):'',t.workAt?fmt(t.workAt):'',t.returnAt?fmt(t.returnAt):'',t.continueCount||0,t.completedAt?fmt(t.completedAt):'',t.endNote||'']);});
+var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='历史行程.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function clearHistory(){
+askConfirm('确定清空全部历史行程吗？正在跑的单不受影响。',function(){state.tasks=state.tasks.filter(function(t){return t.status!=='done'&&t.status!=='cancelled';});save();render();toast('历史已清空');});
+}
+function downloadSelf(){
+var html='<!doctype html>\n'+document.documentElement.outerHTML;
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='车辆调度看板-本地版.html';a.click();URL.revokeObjectURL(a.href);
+toast('已下载，把这个文件存好，以后打开它就能离线用');
+}
+function closeAll(){document.querySelectorAll('.overlay').forEach(function(o){o.classList.remove('open');});_confirmCb=null;}
+document.querySelectorAll('.overlay').forEach(function(o){o.addEventListener('click',function(e){if(e.target===o)closeAll();});});
+/* iOS Safari：只在 iPhone/iPad 的 Safari 里、且还没添加到主屏幕时，显示安装提示 */
+var _iosBarHidden=false;
+function hideIosBar(){_iosBarHidden=true;var b=document.getElementById('iosBar');if(b)b.classList.remove('show');}
+function checkIosBar(){
+if(_iosBarHidden)return;
+var ua=navigator.userAgent||'';
+var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+var b=document.getElementById('iosBar');
+if(b&&isIOS&&!standalone)b.classList.add('show');
+else if(b)b.classList.remove('show');
+}
+checkIosBar();
+render();
+setInterval(render,60000); // 每分钟刷新一次超时状态
+setInterval(checkIosBar,60000);
+</script>
+</body>
+</html>
