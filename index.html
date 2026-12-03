@@ -1117,17 +1117,11 @@ var d=findDriver(t.driverId);
 var driverName=(d&&d.name)||t.driverName||'司机';
 var end=new Date(start.getTime()+15*60000);
 var routeShort=String(t.route||'').replace(/\s+/g,' ').slice(0,40);
-var summary='确认司机就位：'+driverName+(routeShort?' · '+routeShort:'');
+var summary='提醒联系司机：'+driverName+(routeShort?' · '+routeShort:'');
 var desc=[];
-desc.push('行程：'+(t.route||'未填'));
-if(t.client)desc.push('用车人：'+t.client);
-if(t.contact)desc.push('联系人：'+t.contact+(t.contactPhone?' '+t.contactPhone:''));
-if(d&&d.plate)desc.push('车牌：'+d.plate);
-if(d&&d.phone)desc.push('司机电话：'+d.phone);
-if(t.arriveBy)desc.push('要求就位时间：'+fmt(t.arriveBy));
-if(t.startAt)desc.push('工作开始：'+fmt(t.startAt));
-if(t.expectedReturn)desc.push('预计回来：'+fmt(t.expectedReturn));
-if(t.note)desc.push('备注：'+t.note);
+desc.push('工作：'+(t.route||'未填'));
+desc.push('工作开始时间：'+(t.startAt?fmt(t.startAt):'未填'));
+desc.push('联系电话：'+((d&&d.phone)||'未填'));
 return ['BEGIN:VEVENT',
 'UID:'+t.id+'@dispatch-board',
 'DTSTAMP:'+icsUTC(new Date()),
