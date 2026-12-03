@@ -208,7 +208,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
 <button class="btn small dl-btn" onclick="downloadSelf()">⬇ 下载单文件到本地</button>
 </div>
 
-<div class="hint">💡 <b>怎么用：</b>派单（=已通知司机，卡片上会打上「已通知司机 ✓」标记和通知时间）→「已就位」→「开始工作」→「工作结束」。到了<b>「工作结束」不会自动往下走</b>，会弹窗让你选：<b>继续工作</b>、<b>待命</b>或<b>收工</b>。电话号码点一下就能直接拨号。卡片已<b>精简</b>：默认只显示<b>时间、行程、用车人</b>和要紧提醒（超时、该确认就位），联系人、电话、各项时间明细、备注和「改时间 / 取消单」都收在卡片的<b>「展开详情」</b>里，点一下才看。空闲 / 待命卡片保留位置，其余信息同样折叠。派单时填的<b>「提醒确认就位时间」</b>到点司机还没就位，卡片会橙红标出提醒你打电话确认。手机上六列<b>横向并排</b>（和电脑一样），左右滑动或点看板上方标签切换列；每列人数多了就在列里上下滑，页面不会被拉长。<br>🕐 <b>派单排序：</b>工具栏里可选排序，默认<b>按时间先后（早 → 晚）</b>——每列里有单的卡片按用车时间从早到晚排，最早要跑的一单排最上面；排序用的时间优先看「工作开始」，没填时依次看「要求就位」「计划出发」「派单日期」，卡片上黑标显示的就是这个时间。没填任何时间的单排在最后。也可以切换成晚 → 早，或按派单（通知）时间排。<br>☁️ <b>云端同步：</b>手机和电脑用<b>同一个邮箱</b>登录（工具栏「云端同步」注册/登录），数据会自动同步，两边看到的是同一份；改动后约 1 秒自动上传，没网时先存本地、恢复后自动补传，同步失败工具栏会标红、点「重试同步」再传。第一次在新设备登录时，若云端已有数据会<b>以云端为准</b>覆盖本机这份。没登录时看板照常纯本地使用，不受任何影响。<br>🍎 <b>iPhone 小提示：</b>弹窗从底部弹出，点弹窗外空白处可关闭；日期/时间用系统滚轮选；如果输入时页面放大，是旧版文件，换这个新版就不会了。</div>
+<div class="hint">💡 <b>怎么用：</b>派单（=已通知司机，卡片上会打上「已通知司机 ✓」标记和通知时间）→「已就位」→「开始工作」→「工作结束」。到了<b>「工作结束」不会自动往下走</b>，会弹窗让你选：<b>继续工作</b>、<b>待命</b>或<b>收工</b>。电话号码点一下就能直接拨号。卡片已<b>精简</b>：默认只显示<b>时间、行程、用车人</b>和要紧提醒（超时、该确认就位），联系人、电话、各项时间明细、备注和「改时间 / 取消单」都收在卡片的<b>「展开详情」</b>里，点一下才看。空闲 / 待命卡片保留位置，其余信息同样折叠。派单时填的<b>「提醒确认就位时间」</b>到点司机还没就位，卡片会橙红标出提醒你打电话确认。手机上六列<b>横向并排</b>（和电脑一样），左右滑动或点看板上方标签切换列；每列人数多了就在列里上下滑，页面不会被拉长。<br>🕐 <b>派单排序：</b>工具栏里可选排序，默认<b>按时间先后（早 → 晚）</b>——每列里有单的卡片按用车时间从早到晚排，最早要跑的一单排最上面；排序用的时间优先看「工作开始」，没填时依次看「要求就位」「计划出发」「派单日期」，卡片上黑标显示的就是这个时间。没填任何时间的单排在最后。也可以切换成晚 → 早，或按派单（通知）时间排。<br>☁️ <b>云端同步：</b>手机和电脑用<b>同一个邮箱</b>登录（工具栏「云端同步」注册/登录），数据会自动同步，两边看到的是同一份；改动后约 1 秒自动上传，没网时先存本地、恢复后自动补传，同步失败工具栏会标红、点「重试同步」再传。第一次在新设备登录时，若云端已有数据会<b>以云端为准</b>覆盖本机这份。没登录时看板照常纯本地使用，不受任何影响。<br>📅 <b>手机日历：</b>登录后在「云端同步」弹窗里有<b>订阅链接</b>，在 iPhone 日历里订阅一次，所有「提醒确认就位时间」会自动进手机日程并随派单更新（系统定时拉取，可能有几十分钟延迟）；急用的单点卡片上的<b>「📅 加到日程」</b>，生成日程文件打开即可添加，没登录也能用。<br>🍎 <b>iPhone 小提示：</b>弹窗从底部弹出，点弹窗外空白处可关闭；日期/时间用系统滚轮选；如果输入时页面放大，是旧版文件，换这个新版就不会了。</div>
 
 <div id="emptyAll" class="empty-all" style="display:none">
 <h2>还没有司机，先录人</h2>
@@ -325,6 +325,13 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
   </div>
   <div id="authLoggedIn" style="display:none">
   <div class="kv" id="authWho" style="font-size:14px"></div>
+  <div style="margin-top:14px;background:var(--surface2);border-radius:12px;padding:12px 14px">
+  <div style="font-weight:800;font-size:15px;margin-bottom:4px">📅 订阅到手机日历</div>
+  <div style="font-size:13px;line-height:1.7;color:var(--muted)">订阅一次后，看板里所有设了「提醒确认就位时间」、还没结束的单会自动出现在手机日历里；派单有改动，日历文件会自动更新。</div>
+  <div class="kv" id="calLink" style="word-break:break-all;margin-top:8px;font-size:12px"></div>
+  <div class="row-btns" style="position:static;padding-top:6px"><a class="btn primary" id="calWebcal" href="#" style="text-decoration:none">📅 一键订阅</a><button class="btn" onclick="copyCalLink()">复制订阅链接</button></div>
+  <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:8px">iPhone 也可以打开「日历」App → 点底部「日历」→「添加订阅日历」，粘贴上面的链接订阅一次，之后自动更新（系统定时拉取，可能有几十分钟延迟）。急用的单，直接点卡片上的「📅 加到日程」最稳。</div>
+  </div>
   <div class="row-btns"><button class="btn" onclick="closeAll()">关闭</button><button class="btn" onclick="manualSync()">立即同步一次</button><button class="btn danger" onclick="doLogout()">退出登录</button></div>
   </div>
 </div></div>
@@ -591,6 +598,7 @@ h+='<button class="act" style="background:var(--amber-bg);color:var(--amber);bor
 h+='<button class="act" onclick="openAfterById(\''+t.id+'\')">✓ 收工</button>';
 }else if(nx)h+='<button class="act next" onclick="advance(\''+t.id+'\')">'+nx.label+'</button>';
 if(t.contactAt&&!t.contactedAt&&t.status==='assigned')h+='<button class="act ghost" onclick="markContacted(\''+t.id+'\')" title="你已经打电话提醒/问过司机就位没有，点一下记上">📞 已提醒司机</button>';
+if(t.contactAt)h+='<button class="act ghost" onclick="downloadTaskICS(\''+t.id+'\')" title="生成这一单的日程文件，在手机上打开即可添加到日历">📅 加到日程</button>';
 h+='</div>';
 }else if(st.id==='standby'){
 if(d.location)h+='<div class="loc">📍 待命位置：<b>'+esc(d.location)+'</b>'+(d.locAt?'<br><span style="color:var(--muted);font-size:12px">更新于 '+fmt(d.locAt)+'</span>':'')+'</div>';
@@ -1031,7 +1039,7 @@ if(!ok)throw new Error('token');
 return sbRest('/rest/v1/board_state?on_conflict=owner',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:body});
 }).then(function(r){
 if(!r.ok)throw new Error('push '+r.status);
-_cloudTs=ts;_lastSyncAt=Date.now();persistMeta();setSyncStatus('ok');return true;
+_cloudTs=ts;_lastSyncAt=Date.now();persistMeta();setSyncStatus('ok');uploadCalendar();return true;
 }).catch(function(){setSyncStatus('fail');return false;});
 }
 function pullCloud(){
@@ -1055,6 +1063,7 @@ _cloudTs=cloudTs||0;localSavedAt=_cloudTs;persistMeta();
 _applyingRemote=false;
 _lastSyncAt=Date.now();setSyncStatus('ok');
 render();
+if(sbSession)uploadCalendar();
 }
 /* 拉取并对账：云端空+本地有→首次上传；两边都有→新的一份覆盖旧的一份 */
 function syncReconcile(){
@@ -1083,11 +1092,109 @@ _cloudTs=cloudTs;_lastSyncAt=Date.now();persistMeta();setSyncStatus('ok');
 }
 function retrySync(){if(!sbSession){openAuth();return;}syncReconcile();}
 function manualSync(){closeAll();syncReconcile().then(function(){if(_syncState==='ok')toast('同步完成 ✓');else if(_syncState==='fail')toast('同步失败，本地数据都在，稍后再试');});}
+/* ================= 手机日历（iCalendar .ics） =================
+   时间统一转 UTC 的 Z 格式输出；内容按 RFC 5545 转义并按 75 字节折行。 */
+function icsEsc(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r\n|\r|\n/g,'\\n');}
+function icsFold(line){
+var out=[],cur='',curLen=0,first=true;
+for(var i=0;i<line.length;){
+var cp=line.codePointAt(i);var ch=String.fromCodePoint(cp);i+=ch.length;
+var bl=cp<0x80?1:cp<0x800?2:cp<0x10000?3:4;
+var limit=first?75:74;
+if(curLen+bl>limit&&cur){out.push(cur);cur=ch;curLen=bl;first=false;}
+else{cur+=ch;curLen+=bl;}
+}
+out.push(cur);
+return out.join('\r\n ');
+}
+function icsUTC(d){
+function p(n){return String(n).padStart(2,'0');}
+return d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+'T'+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())+'Z';
+}
+function taskEventLines(t){
+var start=new Date(t.contactAt);if(isNaN(start))return null;
+var d=findDriver(t.driverId);
+var driverName=(d&&d.name)||t.driverName||'司机';
+var end=new Date(start.getTime()+15*60000);
+var routeShort=String(t.route||'').replace(/\s+/g,' ').slice(0,40);
+var summary='确认司机就位：'+driverName+(routeShort?' · '+routeShort:'');
+var desc=[];
+desc.push('行程：'+(t.route||'未填'));
+if(t.client)desc.push('用车人：'+t.client);
+if(t.contact)desc.push('联系人：'+t.contact+(t.contactPhone?' '+t.contactPhone:''));
+if(d&&d.plate)desc.push('车牌：'+d.plate);
+if(d&&d.phone)desc.push('司机电话：'+d.phone);
+if(t.arriveBy)desc.push('要求就位时间：'+fmt(t.arriveBy));
+if(t.startAt)desc.push('工作开始：'+fmt(t.startAt));
+if(t.expectedReturn)desc.push('预计回来：'+fmt(t.expectedReturn));
+if(t.note)desc.push('备注：'+t.note);
+return ['BEGIN:VEVENT',
+'UID:'+t.id+'@dispatch-board',
+'DTSTAMP:'+icsUTC(new Date()),
+'DTSTART:'+icsUTC(start),
+'DTEND:'+icsUTC(end),
+'SUMMARY:'+icsEsc(summary),
+'DESCRIPTION:'+icsEsc(desc.join('\n')),
+'BEGIN:VALARM',
+'ACTION:DISPLAY',
+'TRIGGER:PT0M',
+'DESCRIPTION:'+icsEsc(summary),
+'END:VALARM',
+'END:VEVENT'];
+}
+function buildICS(tasks){
+var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DispatchBoard//Calendar//CN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:车辆调度提醒'];
+tasks.forEach(function(t){var ev=taskEventLines(t);if(ev)lines=lines.concat(ev);});
+lines.push('END:VCALENDAR');
+return lines.map(icsFold).join('\r\n')+'\r\n';
+}
+/* 订阅日历包含的单：未结束、未取消、且设了「提醒确认就位时间」 */
+function calendarTasks(){
+return state.tasks.filter(function(t){return !!t.contactAt&&t.status!=='done'&&t.status!=='cancelled'&&!isNaN(new Date(t.contactAt));});
+}
+function calendarPublicUrl(){return SB_URL+'/storage/v1/object/public/calendar/'+sbSession.userId+'/calendar.ics';}
+/* 与云端数据同步同一时机上传日历文件；失败静默，不影响数据同步状态 */
+function uploadCalendar(){
+if(!sbSession)return;
+ensureToken().then(function(ok){
+if(!ok||!sbSession)return;
+fetch(SB_URL+'/storage/v1/object/calendar/'+encodeURIComponent(sbSession.userId)+'/calendar.ics',{
+method:'POST',
+headers:{'apikey':SB_ANON,'Authorization':'Bearer '+sbSession.access_token,'Content-Type':'text/calendar','x-upsert':'true'},
+body:buildICS(calendarTasks())
+}).catch(function(){});
+});
+}
+/* 单条添加：生成只含这一单的 .ics 并下载/打开（未登录也能用，纯本地生成） */
+function downloadTaskICS(taskId){
+var t=findTask(taskId);if(!t||!t.contactAt){toast('这一单还没设提醒确认就位时间');return;}
+var blob=new Blob([buildICS([t])],{type:'text/calendar;charset=utf-8'});
+var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='确认就位提醒.ics';
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(a.href);},3000);
+toast('日程文件已生成，打开它就能添加到手机日历 📅');
+}
+function copyCalLink(){
+if(!sbSession)return;
+var url=calendarPublicUrl();
+function done(){toast('订阅链接已复制，去日历 App 里粘贴订阅');}
+function fallback(){
+var ta=document.createElement('textarea');ta.value=url;ta.style.position='fixed';ta.style.opacity='0';
+document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}
+ta.remove();done();
+}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(fallback);
+else fallback();
+}
 /* —— 登录 / 注册弹窗 —— */
 function openAuth(){
 closeAll();
 var out=document.getElementById('authLoggedOut'),inn=document.getElementById('authLoggedIn');
-if(sbSession){out.style.display='none';inn.style.display='block';document.getElementById('authWho').innerHTML='已登录：<b>'+esc(sbSession.email||'')+'</b><br>本地有改动会自动同步到云端；换设备时用同一个邮箱登录即可看到同一份数据。';}
+if(sbSession){out.style.display='none';inn.style.display='block';document.getElementById('authWho').innerHTML='已登录：<b>'+esc(sbSession.email||'')+'</b><br>本地有改动会自动同步到云端；换设备时用同一个邮箱登录即可看到同一份数据。';
+var calUrl=calendarPublicUrl();
+document.getElementById('calLink').textContent=calUrl;
+document.getElementById('calWebcal').href='webcal://'+calUrl.replace(/^https?:\/\//,'');
+uploadCalendar();}
 else{out.style.display='block';inn.style.display='none';setAuthMsg('');}
 document.getElementById('mAuth').classList.add('open');
 }
