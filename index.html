@@ -110,6 +110,9 @@ a{color:var(--blue)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .card.overdue{border:2px solid var(--red);background:var(--red-bg)}
 .card.contact-due{border:2px solid var(--orange);background:var(--orange-bg)}
+.card.prestandby{border:2px solid var(--amber)}
+.ps-tag{display:block;margin-top:8px;background:#9a6b00;color:#fff;border-radius:10px;padding:7px 10px;font-size:14px;font-weight:800;line-height:1.5}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:checkbox;width:22px;height:22px;min-height:22px;padding:0;flex:none;accent-color:#1a7f4b;vertical-align:middle}
 .card-top{display:flex;justify-content:space-between;gap:8px}
 .name{font-size:17px;font-weight:800}
 .plate{font-weight:800;background:var(--dark);color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;letter-spacing:.04em;white-space:nowrap;height:fit-content}
@@ -118,7 +121,7 @@ a{color:var(--blue)}
 .task{margin-top:8px;background:var(--surface2);border-radius:10px;padding:8px 9px;font-size:13.5px;line-height:1.6}
 .task b{font-size:14px}
 .badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
-.b-idle{background:var(--green-bg);color:var(--green)}.b-standby{background:var(--amber-bg);color:var(--amber)}.b-assigned{background:var(--orange-bg);color:var(--orange)}.b-enroute{background:var(--blue-bg);color:var(--blue)}.b-arrived{background:var(--teal-bg);color:var(--teal)}.b-working{background:var(--work-bg);color:var(--work)}.b-returning{background:var(--slate-bg);color:var(--slate)}.b-over{background:var(--red-bg);color:var(--red)}
+.b-idle{background:var(--green-bg);color:var(--green)}.b-standby{background:var(--amber-bg);color:var(--amber)}.b-assigned{background:var(--orange-bg);color:var(--orange)}.b-enroute{background:var(--blue-bg);color:var(--blue)}.b-arrived{background:var(--teal-bg);color:var(--teal)}.b-working{background:var(--work-bg);color:var(--work)}.b-returning{background:var(--slate-bg);color:var(--slate)}.b-over{background:var(--red-bg);color:var(--red)}.b-prestandby{background:#9a6b00;color:#fff}
 .loc{margin-top:8px;background:var(--amber-bg);border-radius:10px;padding:7px 9px;font-size:13.5px;line-height:1.5}
 .loc b{font-size:14px}
 .loc-none{background:var(--surface2);color:var(--muted)}
@@ -208,7 +211,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
 <button class="btn small dl-btn" onclick="downloadSelf()">⬇ 下载单文件到本地</button>
 </div>
 
-<div class="hint">💡 <b>怎么用：</b>派单（=已通知司机，卡片上会打上「已通知司机 ✓」标记和通知时间）→「已就位」→「开始工作」→「工作结束」。到了<b>「工作结束」不会自动往下走</b>，会弹窗让你选：<b>继续工作</b>、<b>待命</b>或<b>收工</b>。电话号码点一下就能直接拨号。卡片已<b>精简</b>：默认只显示<b>时间、行程、用车人</b>和要紧提醒（超时、该确认就位），联系人、电话、各项时间明细、备注和「改时间 / 取消单」都收在卡片的<b>「展开详情」</b>里，点一下才看。空闲 / 待命卡片保留位置，其余信息同样折叠。派单时填的<b>「提醒确认就位时间」</b>到点司机还没就位，卡片会橙红标出提醒你打电话确认。手机上六列<b>横向并排</b>（和电脑一样），左右滑动或点看板上方标签切换列；每列人数多了就在列里上下滑，页面不会被拉长。<br>🕐 <b>派单排序：</b>工具栏里可选排序，默认<b>按时间先后（早 → 晚）</b>——每列里有单的卡片按用车时间从早到晚排，最早要跑的一单排最上面；排序用的时间优先看「工作开始」，没填时依次看「要求就位」「计划出发」「派单日期」，卡片上黑标显示的就是这个时间。没填任何时间的单排在最后。也可以切换成晚 → 早，或按派单（通知）时间排。<br>☁️ <b>云端同步：</b>手机和电脑用<b>同一个邮箱</b>登录（工具栏「云端同步」注册/登录），数据会自动同步，两边看到的是同一份；改动后约 1 秒自动上传，没网时先存本地、恢复后自动补传，同步失败工具栏会标红、点「重试同步」再传。第一次在新设备登录时，若云端已有数据会<b>以云端为准</b>覆盖本机这份。没登录时看板照常纯本地使用，不受任何影响。<br>📅 <b>手机日历：</b>登录后在「云端同步」弹窗里有<b>订阅链接</b>，在 iPhone 日历里订阅一次，所有「提醒确认就位时间」会自动进手机日程并随派单更新（系统定时拉取，可能有几十分钟延迟）；急用的单点卡片上的<b>「📅 加到日程」</b>，生成日程文件打开即可添加，没登录也能用。<br>🍎 <b>iPhone 小提示：</b>弹窗从底部弹出，点弹窗外空白处可关闭；日期/时间用系统滚轮选；如果输入时页面放大，是旧版文件，换这个新版就不会了。</div>
+<div class="hint">💡 <b>怎么用：</b>派单（=已通知司机，卡片上会打上「已通知司机 ✓」标记和通知时间）→「已就位」→「开始工作」→「工作结束」。到了<b>「工作结束」不会自动往下走</b>，会弹窗让你选：<b>继续工作</b>、<b>待命</b>或<b>收工</b>。电话号码点一下就能直接拨号。卡片已<b>精简</b>：默认只显示<b>时间、行程、用车人</b>和要紧提醒（超时、该确认就位），联系人、电话、各项时间明细、备注和「改时间 / 取消单」都收在卡片的<b>「展开详情」</b>里，点一下才看。空闲 / 待命卡片保留位置，其余信息同样折叠。派单时填的<b>「提醒确认就位时间」</b>到点司机还没就位，卡片会橙红标出提醒你打电话确认。<br>🟡 <b>提前待命：</b>单已派、还没到干活时间、司机要先去某个点等着时，在「已派单」卡片点<b>「提前待命」</b>填上待命地点，司机就带着这张单挪到<b>「待命」列</b>，卡片打醒目标<b>「提前待命 · 有单待执行」</b>、带着行程和工作开始时间，和没单的纯待命一眼分清，待命人数也算上他；到点在卡片上点<b>「已就位」或「开始工作」</b>就接回原流程，不用重新派单，情况有变点<b>「取消提前待命」</b>退回已派单。派单时也能勾<b>「派单后直接提前待命」</b>一步到位。提前待命期间到了提醒时间司机还没转已就位，照样橙红提醒你打电话确认。手机上六列<b>横向并排</b>（和电脑一样），左右滑动或点看板上方标签切换列；每列人数多了就在列里上下滑，页面不会被拉长。<br>🕐 <b>派单排序：</b>工具栏里可选排序，默认<b>按时间先后（早 → 晚）</b>——每列里有单的卡片按用车时间从早到晚排，最早要跑的一单排最上面；排序用的时间优先看「工作开始」，没填时依次看「要求就位」「计划出发」「派单日期」，卡片上黑标显示的就是这个时间。没填任何时间的单排在最后。也可以切换成晚 → 早，或按派单（通知）时间排。<br>☁️ <b>云端同步：</b>手机和电脑用<b>同一个邮箱</b>登录（工具栏「云端同步」注册/登录），数据会自动同步，两边看到的是同一份；改动后约 1 秒自动上传，没网时先存本地、恢复后自动补传，同步失败工具栏会标红、点「重试同步」再传。第一次在新设备登录时，若云端已有数据会<b>以云端为准</b>覆盖本机这份。没登录时看板照常纯本地使用，不受任何影响。<br>📅 <b>手机日历：</b>登录后在「云端同步」弹窗里有<b>订阅链接</b>，在 iPhone 日历里订阅一次，所有「提醒确认就位时间」会自动进手机日程并随派单更新（系统定时拉取，可能有几十分钟延迟）；急用的单点卡片上的<b>「📅 加到日程」</b>，生成日程文件打开即可添加，没登录也能用。<br>🍎 <b>iPhone 小提示：</b>弹窗从底部弹出，点弹窗外空白处可关闭；日期/时间用系统滚轮选；如果输入时页面放大，是旧版文件，换这个新版就不会了。</div>
 
 <div id="emptyAll" class="empty-all" style="display:none">
 <h2>还没有司机，先录人</h2>
@@ -233,7 +236,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
 <div id="histList"></div>
 </section>
 </div>
-<footer>状态流程：空闲 / 待命（都记当前位置）→ 已派单（已通知司机）→ 已就位 → 工作中 → 工作结束 → 你定：继续工作 / 待命 / 收工。超过「预计回来」还没回来卡片变红；到「确认就位提醒」时间司机还没就位，卡片橙红提醒你打电话确认。派单排序默认按时间先后（工作开始 → 要求就位 → 计划出发 → 派单日期）早到晚排列，可在工具栏切换方向或改为按派单时间排，排序选择只存本机浏览器、不随备份导出。<br>iOS 说明：本页在 iPhone Safari 中可直接使用，也可「添加到主屏幕」全屏打开；数据保存在本机 Safari 中，登录云端同步后，手机和电脑用同一个邮箱登录即可自动同步同一份数据；没登录时跨设备请用「导出备份 / 导入备份」搬运。</footer>
+<footer>状态流程：空闲 / 待命（都记当前位置）→ 已派单（已通知司机）→（可先「提前待命」：带着这张单到待命列等着，到点点已就位 / 开始工作接回流程）→ 已就位 → 工作中 → 工作结束 → 你定：继续工作 / 待命 / 收工。超过「预计回来」还没回来卡片变红；到「确认就位提醒」时间司机还没就位，卡片橙红提醒你打电话确认。派单排序默认按时间先后（工作开始 → 要求就位 → 计划出发 → 派单日期）早到晚排列，可在工具栏切换方向或改为按派单时间排，排序选择只存本机浏览器、不随备份导出。<br>iOS 说明：本页在 iPhone Safari 中可直接使用，也可「添加到主屏幕」全屏打开；数据保存在本机 Safari 中，登录云端同步后，手机和电脑用同一个邮箱登录即可自动同步同一份数据；没登录时跨设备请用「导出备份 / 导入备份」搬运。</footer>
 
 <!-- 司机弹窗 -->
 <div class="overlay" id="mDriver"><div class="sheet">
@@ -267,6 +270,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
 <div class="quick"><button type="button" onclick="setContactOffset(15)">就位前 15 分钟提醒我</button><button type="button" onclick="setContactOffset(30)">就位前 30 分钟提醒我</button><button type="button" onclick="setContactOffset(60)">就位前 1 小时提醒我</button></div>
 <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:6px">按「要求就位时间」往前推；没填就位时间时按「工作开始时间」推。到点司机还没报就位，卡片会标出「该确认就位了」。</div>
 <label>备注 / 下一单安排</label><input type="text" id="tNote" placeholder="例如：送完直接去高铁站等下一单（可选）">
+<label style="display:flex;align-items:center;gap:10px;margin-top:16px;cursor:pointer"><input type="checkbox" id="tPreStandby" onchange="togglePreStandbyForm()">派单后直接提前待命（司机先去待命地点等着，到点再就位 / 开工）</label>
+<div id="tPreWrap" style="display:none">
+<label>待命地点 *（提前待命必填）</label><input type="text" id="tStandbyLoc" placeholder="例如：珠海机场停车场 / 客户楼下 / 公司车库">
+<div class="quick" id="tPreQuick"></div>
+</div>
 <div class="row-btns"><button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="saveDispatch()">确认派单</button></div>
 </div></div>
 
@@ -301,6 +309,15 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
   <label>当前位置</label><input type="text" id="locVal" placeholder="例如：珠海机场 / 金湾 / 公司车库 / 家里">
   <div class="quick" id="locQuick"></div>
   <div class="row-btns"><button class="btn" onclick="closeAll()">取消</button><button class="btn" onclick="clearLoc()">清除位置</button><button class="btn primary" onclick="saveLoc()">保存位置</button></div>
+</div></div>
+
+<!-- 提前待命弹窗 -->
+<div class="overlay" id="mPrestandby"><div class="sheet">
+  <h2>🟡 提前待命</h2><div class="sub" id="psSub">单已经派了、还没到干活时间，让司机先去一个地点等着。确认后司机带着这张单挪到「待命」列，到点点「已就位 / 开始工作」接回原流程，不用重新派单。</div>
+  <input type="hidden" id="psTaskId">
+  <label>待命地点 *</label><input type="text" id="psLoc" placeholder="例如：珠海机场停车场 / 客户楼下 / 公司车库">
+  <div class="quick" id="psQuick"></div>
+  <div class="row-btns"><button class="btn" onclick="closeAll()">取消</button><button class="btn primary" onclick="savePrestandby()">确认提前待命</button></div>
 </div></div>
 
 <!-- 工作结束后安排弹窗：继续工作 / 待命 / 收工 -->
@@ -370,7 +387,9 @@ state.tasks.forEach(function(t){
 if(t.id===undefined||t.id===null||t.id==='')t.id=uid(); else t.id=String(t.id);
 if(t.driverId!==undefined&&t.driverId!==null)t.driverId=String(t.driverId);
 if(t.status==='enroute'){t.status='arrived';if(!t.arrivedAt)t.arrivedAt=t.departAt||new Date().toISOString();}
-if(['assigned','arrived','working','returning','done','cancelled'].indexOf(t.status)<0)t.status='assigned';
+if(['assigned','prestandby','arrived','working','returning','done','cancelled'].indexOf(t.status)<0)t.status='assigned';
+if(t.standbyLoc===undefined)t.standbyLoc='';
+if(t.prestandbyAt===undefined)t.prestandbyAt='';
 if(!t.notifiedAt&&t.createdAt)t.notifiedAt=t.createdAt;
 });
 }
@@ -396,12 +415,12 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
 function activeTask(driverId){var sid=String(driverId);for(var i=0;i<state.tasks.length;i++){var t=state.tasks[i];if(String(t.driverId)===sid&&t.status!=='done'&&t.status!=='cancelled')return t;}return null;}
-function driverStatus(d){var t=activeTask(d.id);if(t){return FLOW.indexOf(t.status)>-1?t.status:'assigned';}return d.mode==='standby'?'standby':'idle';}
+function driverStatus(d){var t=activeTask(d.id);if(t){if(t.status==='prestandby')return 'standby';return FLOW.indexOf(t.status)>-1?t.status:'assigned';}return d.mode==='standby'?'standby':'idle';}
 function findDriver(id){var r=null,sid=String(id);state.drivers.forEach(function(x){if(String(x.id)===sid)r=x;});return r;}
 function findTask(id){var r=null,sid=String(id);state.tasks.forEach(function(x){if(String(x.id)===sid)r=x;});return r;}
 function isOverdue(t){if(!t||!t.expectedReturn||t.status==='done'||t.status==='cancelled'||t.status==='returning')return false;return new Date(t.expectedReturn).getTime()<Date.now();}
-function contactDue(t){if(!t||!t.contactAt||t.contactedAt)return false;if(t.status!=='assigned')return false;return new Date(t.contactAt).getTime()<=Date.now();}
-function arrivalLate(t){if(!t||!t.arriveBy||t.status!=='assigned')return false;return new Date(t.arriveBy).getTime()<=Date.now();}
+function contactDue(t){if(!t||!t.contactAt||t.contactedAt)return false;if(t.status!=='assigned'&&t.status!=='prestandby')return false;return new Date(t.contactAt).getTime()<=Date.now();}
+function arrivalLate(t){if(!t||!t.arriveBy||(t.status!=='assigned'&&t.status!=='prestandby'))return false;return new Date(t.arriveBy).getTime()<=Date.now();}
 function fmt(dt){if(!dt)return'';var d=new Date(dt);if(isNaN(d))return dt;return (d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function fmtShort(dt){if(!dt)return'';var d=new Date(dt);if(isNaN(d))return'';return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 /* —— 派单按时间先后排序 ——
@@ -422,8 +441,8 @@ return null;
 function taskSortMs(t){var s=taskSortTime(t);return s?s.ms:null;}
 function taskNotifyMs(t){if(!t)return null;return _timeMs(t.notifiedAt)||_timeMs(t.createdAt);}
 function sortDriverList(list,statusId){
-/* 只给有单的列排序；空闲/待命没有派单时间，保持司机原有顺序 */
-if(['assigned','arrived','working','returning'].indexOf(statusId)<0)return list;
+/* 只给有单的列排序；空闲没有派单时间，保持司机原有顺序。待命列里提前待命的单按时间排在前面，没单的纯待命司机保持原顺序排在后面 */
+if(['assigned','arrived','working','returning','standby'].indexOf(statusId)<0)return list;
 var arr=list.slice();
 arr.sort(function(a,b){
 var ta=activeTask(a.id),tb=activeTask(b.id);
@@ -476,7 +495,7 @@ var list=state.drivers.filter(function(d){
 if(driverStatus(d)!==st.id)return false;
 if(!q)return true;
 var t=activeTask(d.id);
-var hay=(d.name+' '+(d.plate||'')+' '+(d.car||'')+' '+(d.location||'')+' '+((t&&t.client)||'')+' '+((t&&t.route)||'')).toLowerCase();
+var hay=(d.name+' '+(d.plate||'')+' '+(d.car||'')+' '+(d.location||'')+' '+((t&&t.client)||'')+' '+((t&&t.route)||'')+' '+((t&&t.standbyLoc)||'')).toLowerCase();
 return hay.indexOf(q)>-1;
 });
 list=sortDriverList(list,st.id);
@@ -511,6 +530,12 @@ return '<div class="hist-item"><div><b>'+esc(nm)+'</b> · '+esc(t.route||'')+'<d
 }
 }
 function flowHTML(t){
+if(t.status==='prestandby'){
+var steps=['已通知','提前待命','已就位','工作中','工作结束'];
+var hp='<div class="flow">';
+steps.forEach(function(s,i){hp+='<span class="'+(i<=1?'on':'')+'">'+s+'</span>';});
+return hp+'</div>';
+}
 var cur=FLOW.indexOf(t.status);if(cur<0)return'';
 var h='<div class="flow">';
 FLOW.forEach(function(s,i){h+='<span class="'+(i<=cur?'on':'')+'">'+FLOW_LABEL[s]+'</span>';});
@@ -542,8 +567,8 @@ var open=!!expandedFolds[key];
 return '<div class="fold" data-key="'+key+'"><button type="button" class="fold-btn" onclick="toggleFold(this)">'+(open?'▴ 收起详情':'▾ 展开详情')+'</button><div class="fold-box"'+(open?'':' hidden')+'>'+innerHTML+'</div></div>';
 }
 function cardHTML(d,st){
-var t=activeTask(d.id);var over=isOverdue(t);var cdue=contactDue(t);var late=arrivalLate(t);var needCheck=cdue||late;
-var h='<div class="card'+(over?' overdue':needCheck?' contact-due':'')+'">';
+var t=activeTask(d.id);var over=isOverdue(t);var cdue=contactDue(t);var late=arrivalLate(t);var needCheck=cdue||late;var isPre=!!(t&&t.status==='prestandby');
+var h='<div class="card'+(over?' overdue':needCheck?' contact-due':isPre?' prestandby':'')+'">';
 h+='<div class="card-top"><div class="name">'+esc(d.name)+'</div>'+(d.plate?'<div class="plate">'+esc(d.plate)+'</div>':'')+'</div>';
 if(t){
 h+=flowHTML(t);
@@ -553,10 +578,15 @@ if(t.client)h+='<div class="client-line">用车人：'+esc(t.client)+'</div>';
 var nAt=t.notifiedAt||t.createdAt;
 if(nAt)h+='<div class="client-line">✉️ 已通知司机 ✓ · '+fmt(nAt)+'</div>';
 else h+='<div style="margin-top:6px"><span class="badge b-over" style="font-size:13px;padding:4px 10px">⚠️ 还没标记通知司机</span></div>';
-if(t.status==='assigned'&&late&&!cdue){
+if(isPre){
+h+='<span class="ps-tag">🟡 提前待命 · 有单待执行</span>';
+if(t.standbyLoc)h+='<div class="loc">📍 待命地点：<b>'+esc(t.standbyLoc)+'</b>'+(t.prestandbyAt?'<br><span style="color:var(--muted);font-size:12px">提前待命于 '+fmt(t.prestandbyAt)+'</span>':'')+'</div>';
+else h+='<div class="loc loc-none">📍 待命地点未填</div>';
+}
+if((t.status==='assigned'||isPre)&&late&&!cdue){
 h+='<div style="margin-top:6px"><span class="badge b-over" style="font-size:13px;padding:4px 10px">⏰ 已过要求就位时间，司机还没报就位！'+(d.phone?' <a href="tel:'+esc(d.phone)+'" style="color:inherit;text-decoration:underline">点这里拨打 '+esc(d.phone)+'</a>':'')+'</span></div>';
 }
-if(t.contactAt&&t.status==='assigned'){
+if(t.contactAt&&(t.status==='assigned'||isPre)){
 if(t.contactedAt)h+='<div style="margin-top:6px"><span class="badge b-idle" style="font-size:13px;padding:4px 10px">📞 已提醒司机确认就位 ✓ · '+fmt(t.contactedAt)+'</span></div>';
 else if(cdue)h+='<div style="margin-top:6px"><span class="badge b-over" style="font-size:13px;padding:4px 10px">⏰ 该确认司机就位了！司机还没报就位（提醒 '+fmt(t.contactAt)+'）'+(d.phone?' <a href="tel:'+esc(d.phone)+'" style="color:inherit;text-decoration:underline">点这里拨打 '+esc(d.phone)+'</a>':'')+'</span></div>';
 else h+='<div style="margin-top:6px"><span class="badge b-enroute" style="font-size:13px;padding:4px 10px">⏰ 确认就位提醒：'+fmt(t.contactAt)+'</span></div>';
@@ -576,6 +606,8 @@ if(sortMode==='notifyAsc'||sortMode==='notifyDesc'){var nm=taskNotifyMs(t);lines
 else{var sk=taskSortTime(t);lines.push('排序依据：'+(sk?esc(sk.label)+' '+fmt(sk.raw):'没填时间（排最后）'));}
 })();
 if(t.plannedDepart)lines.push('计划出发：'+fmt(t.plannedDepart));
+if(t.standbyLoc)lines.push('提前待命地点：'+esc(t.standbyLoc));
+if(t.prestandbyAt)lines.push('进入提前待命：'+fmt(t.prestandbyAt));
 if(t.arriveBy)lines.push('要求就位：'+fmt(t.arriveBy));
 if(t.departAt)lines.push('实际出发：'+fmt(t.departAt));
 if(t.arrivedAt)lines.push('就位时间：'+fmt(t.arrivedAt));
@@ -597,7 +629,13 @@ h+='<button class="act next" onclick="continueWorkById(\''+t.id+'\')">🔧 继�
 h+='<button class="act" style="background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bg);font-weight:700" onclick="openAfterById(\''+t.id+'\')">🟡 待命</button>';
 h+='<button class="act" onclick="openAfterById(\''+t.id+'\')">✓ 收工</button>';
 }else if(nx)h+='<button class="act next" onclick="advance(\''+t.id+'\')">'+nx.label+'</button>';
-if(t.contactAt&&!t.contactedAt&&t.status==='assigned')h+='<button class="act ghost" onclick="markContacted(\''+t.id+'\')" title="你已经打电话提醒/问过司机就位没有，点一下记上">📞 已提醒司机</button>';
+if(t.status==='assigned')h+='<button class="act" style="background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bg);font-weight:700" onclick="openPrestandby(\''+t.id+'\')">🟡 提前待命</button>';
+if(isPre){
+h+='<button class="act next" onclick="prestandbyArrived(\''+t.id+'\')">📍 已就位</button>';
+h+='<button class="act next" onclick="prestandbyWorking(\''+t.id+'\')">🔧 开始工作</button>';
+h+='<button class="act ghost" onclick="cancelPrestandby(\''+t.id+'\')">取消提前待命</button>';
+}
+if(t.contactAt&&!t.contactedAt&&(t.status==='assigned'||isPre))h+='<button class="act ghost" onclick="markContacted(\''+t.id+'\')" title="你已经打电话提醒/问过司机就位没有，点一下记上">📞 已提醒司机</button>';
 if(t.contactAt)h+='<button class="act ghost" onclick="downloadTaskICS(\''+t.id+'\')" title="生成这一单的日程文件，在手机上打开即可添加到日历">📅 加到日程</button>';
 h+='</div>';
 }else if(st.id==='standby'){
@@ -630,6 +668,53 @@ if(nx.to==='returning'){t.returnAt=now;t.status='returning';save();render();open
 t.status=nx.to;toast('状态已更新：'+FLOW_LABEL[nx.to]);
 save();render();
 (function(){var idx={'assigned':2,'arrived':3,'working':4,'returning':5}[nx.to];if(idx!==undefined&&window.innerWidth<=900)setTimeout(function(){scrollToCol(idx);},60);})();
+}
+/* —— 提前待命：已派单 → 司机先去待命地点等着（卡片归待命列）→ 已就位 / 开始工作接回原流程 —— */
+function openPrestandby(taskId){
+closeAll();
+var t=findTask(taskId);if(!t||t.status!=='assigned')return;
+document.getElementById('psTaskId').value=t.id;
+document.getElementById('psLoc').value=t.standbyLoc||'';
+document.getElementById('psQuick').innerHTML=quickHTML('psLoc');
+var d=findDriver(t.driverId);
+document.getElementById('psSub').textContent=(d?d.name:'司机')+' 这张单（'+(t.route||'未填行程')+'）还没到干活时间，让他先去一个地点等着。确认后司机带着这张单挪到「待命」列，到点点「已就位 / 开始工作」接回原流程，不用重新派单。';
+document.getElementById('mPrestandby').classList.add('open');
+setTimeout(function(){document.getElementById('psLoc').focus();},80);
+}
+function savePrestandby(){
+var t=findTask(document.getElementById('psTaskId').value);if(!t)return;
+var loc=document.getElementById('psLoc').value.trim();
+if(!loc){toast('待命地点必填，先填他去哪等');return;}
+var now=new Date().toISOString();
+t.status='prestandby';t.standbyLoc=loc;t.prestandbyAt=now;
+var d=findDriver(t.driverId);if(d){d.location=loc;d.locAt=now;}
+save();closeAll();render();toast((d?d.name:'司机')+' 已提前待命，在 '+loc+' 等这张单 🟡');
+if(window.innerWidth<=900)setTimeout(function(){scrollToCol(1);},60);
+}
+function prestandbyArrived(taskId){
+var t=findTask(taskId);if(!t||t.status!=='prestandby')return;
+var now=new Date().toISOString();
+t.status='arrived';t.arrivedAt=now;
+var dd=findDriver(t.driverId);if(dd&&t.route){dd.location=t.route.split(/[（(\s]/)[0]||t.route;dd.locAt=now;}
+save();render();toast('状态已更新：已就位');
+if(window.innerWidth<=900)setTimeout(function(){scrollToCol(3);},60);
+}
+function prestandbyWorking(taskId){
+var t=findTask(taskId);if(!t||t.status!=='prestandby')return;
+var now=new Date().toISOString();
+t.status='working';if(!t.arrivedAt)t.arrivedAt=now;if(!t.workAt)t.workAt=now;
+save();render();toast('状态已更新：工作中');
+if(window.innerWidth<=900)setTimeout(function(){scrollToCol(4);},60);
+}
+function cancelPrestandby(taskId){
+var t=findTask(taskId);if(!t||t.status!=='prestandby')return;
+t.status='assigned';t.standbyLoc='';t.prestandbyAt='';
+save();render();toast('已取消提前待命，退回「已派单 · 已通知」');
+if(window.innerWidth<=900)setTimeout(function(){scrollToCol(2);},60);
+}
+function togglePreStandbyForm(){
+var on=document.getElementById('tPreStandby').checked;
+document.getElementById('tPreWrap').style.display=on?'block':'none';
 }
 /* 工作结束后的分支：继续工作 / 待命 / 收工（不自动推进） */
 function continueWorkById(taskId){
@@ -779,6 +864,10 @@ document.getElementById('tContactPhone').value=(prefill&&prefill.contactPhone)||
 document.getElementById('tPlan').value=(prefill&&prefill.planISO)||'';document.getElementById('tArriveBy').value=(prefill&&prefill.arriveByISO)||'';document.getElementById('tStartAt').value=(prefill&&prefill.startAtISO)||'';document.getElementById('tExpect').value=(prefill&&prefill.expectISO)||'';document.getElementById('tContactAt').value=(prefill&&prefill.contactAtISO)||'';
 if(!document.getElementById('tContactAt').value&&(document.getElementById('tArriveBy').value||document.getElementById('tStartAt').value))autoContactFromTimes();
 document.getElementById('tNote').value=(prefill&&prefill.timeRangeRaw)?('识别到工作时段：'+prefill.timeRangeRaw):'';
+document.getElementById('tPreStandby').checked=false;
+document.getElementById('tStandbyLoc').value='';
+document.getElementById('tPreWrap').style.display='none';
+document.getElementById('tPreQuick').innerHTML=quickHTML('tStandbyLoc');
 document.getElementById('tParsedCar').value=(prefill&&prefill.car)||'';
 document.getElementById('tParsedDriverPhone').value=(prefill&&prefill.driverPhone)||'';
 document.getElementById('mDispatch').classList.add('open');
@@ -806,25 +895,28 @@ var route=document.getElementById('tRoute').value.trim();
 if(!driverId){toast('先选司机');return;}
 if(!route){toast('行程要填');return;}
 if(activeTask(driverId)){toast('这位司机手上还有单没跑完，先等这单办结或取消那一单');return;}
+var preStandby=document.getElementById('tPreStandby').checked;
+var preLoc=preStandby?document.getElementById('tStandbyLoc').value.trim():'';
+if(preStandby&&!preLoc){toast('勾了「派单后直接提前待命」，待命地点必填');return;}
 var d=findDriver(driverId);
 // 粘贴派单时顺手补全司机档案里缺的车型/电话
 var pc=document.getElementById('tParsedCar').value,pp=document.getElementById('tParsedDriverPhone').value;
 if(d){if(pc&&!d.car)d.car=pc;if(pp&&!d.phone)d.phone=pp;}
 var dateVal=document.getElementById('tDate').value;
 var dateStr='';if(dateVal){var dd=new Date(dateVal+'T00:00:00');dateStr=(dd.getMonth()+1)+'月'+dd.getDate()+'日';}
-if(d)d.mode='';
-state.tasks.push({id:uid(),driverId:driverId,driverName:d?d.name:'',status:'assigned',route:route,
+if(d){d.mode='';if(preStandby){d.location=preLoc;d.locAt=new Date().toISOString();}}
+state.tasks.push({id:uid(),driverId:driverId,driverName:d?d.name:'',status:preStandby?'prestandby':'assigned',route:route,
 client:document.getElementById('tClient').value.trim(),contact:document.getElementById('tContact').value.trim(),
 contactPhone:document.getElementById('tContactPhone').value.trim(),dateStr:dateStr,
 plannedDepart:document.getElementById('tPlan').value,arriveBy:document.getElementById('tArriveBy').value,
 startAt:document.getElementById('tStartAt').value,expectedReturn:document.getElementById('tExpect').value,
 contactAt:document.getElementById('tContactAt').value,contactedAt:'',
-note:document.getElementById('tNote').value.trim(),departAt:'',arrivedAt:'',workAt:'',returnAt:'',continueCount:0,lastContinueAt:'',endNote:'',completedAt:'',createdAt:new Date().toISOString(),notifiedAt:new Date().toISOString()});
+note:document.getElementById('tNote').value.trim(),standbyLoc:preLoc,prestandbyAt:preStandby?new Date().toISOString():'',departAt:'',arrivedAt:'',workAt:'',returnAt:'',continueCount:0,lastContinueAt:'',endNote:'',completedAt:'',createdAt:new Date().toISOString(),notifiedAt:new Date().toISOString()});
 save();closeAll();
 // 清掉搜索框，避免残留的搜索词把刚派的单过滤掉、看起来像没派上
 document.getElementById('q').value='';
-render();toast('已派单并通知 '+(d?d.name:'司机')+' ✓，看「已派单 · 已通知」列');
-if(window.innerWidth<=900)setTimeout(function(){scrollToCol(2);},60);
+render();toast(preStandby?('已派单并通知 '+(d?d.name:'司机')+' ✓，已直接提前待命：在 '+preLoc+' 等这张单，看「待命」列'):('已派单并通知 '+(d?d.name:'司机')+' ✓，看「已派单 · 已通知」列'));
+if(window.innerWidth<=900)setTimeout(function(){scrollToCol(preStandby?1:2);},60);
 }
 /* 粘贴识别 */
 function openPaste(){closeAll();document.getElementById('parseBox').style.display='none';document.getElementById('mPaste').classList.add('open');setTimeout(function(){document.getElementById('pasteText').focus();},80);}
