@@ -144,7 +144,11 @@ a{color:var(--blue)}
 .sheet h2{margin:0 0 4px;font-size:19px}
 .sheet.sub{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:12px}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
-input[type=text],input[type=tel],input[type=date],input[type=datetime-local],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text);min-height:48px;font-size:16px}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=date],input[type=datetime-local],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text);min-height:48px;font-size:16px}
+.sync-pill{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;background:var(--surface2);color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+.sync-pill.ok{background:var(--green-bg);color:var(--green)}
+.sync-pill.fail{background:var(--red-bg);color:var(--red)}
+.sync-pill.busy{background:var(--blue-bg);color:var(--blue)}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
 textarea{min-height:110px;resize:vertical;line-height:1.6}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -168,7 +172,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
 <header class="top">
 <div class="top-inner">
 <h1>🚐 车辆调度看板 · iPhone 版</h1>
-<p>专为 iPhone Safari 优化：按钮加大好点、输入不自动放大、适配刘海屏和底部小横条。谁在忙、谁空闲、谁在待命，一眼看清。数据只存这台 iPhone 的 Safari 里，换设备前先点「导出备份」。</p>
+<p>专为 iPhone Safari 优化：按钮加大好点、输入不自动放大、适配刘海屏和底部小横条。谁在忙、谁空闲、谁在待命，一眼看清。点工具栏「☁️ 云端同步」用邮箱登录后，手机和电脑数据自动同步；没登录时数据只存这台设备本地，也可用「导出备份」搬运。</p>
 <div class="stats">
 <div class="stat"><b id="sIdle">0</b><span>🟢 空闲可派</span></div>
 <div class="stat"><b id="sStandby">0</b><span>🟡 待命中</span></div>
@@ -195,13 +199,16 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
 <option value="notifyDesc">按派单时间 · 后派在前</option>
 </select>
 </label>
+<button class="btn small" id="syncBtn" onclick="openAuth()">☁️ 云端同步</button>
+<span class="sync-pill" id="syncStatus">☁️ 未登录 · 仅本地保存</span>
+<button class="btn small" id="syncRetry" style="display:none" onclick="retrySync()">↻ 重试同步</button>
 <button class="btn small" onclick="exportData()">导出备份</button>
 <button class="btn small" onclick="document.getElementById('imp').click()">导入备份</button>
 <input class="file-in" id="imp" type="file" accept=".json,application/json" onchange="importData(event)">
 <button class="btn small dl-btn" onclick="downloadSelf()">⬇ 下载单文件到本地</button>
 </div>
 
-<div class="hint">💡 <b>怎么用：</b>派单（=已通知司机，卡片上会打上「已通知司机 ✓」标记和通知时间）→「已就位」→「开始工作」→「工作结束」。到了<b>「工作结束」不会自动往下走</b>，会弹窗让你选：<b>继续工作</b>、<b>待命</b>或<b>收工</b>。电话号码点一下就能直接拨号。卡片已<b>精简</b>：默认只显示<b>时间、行程、用车人</b>和要紧提醒（超时、该确认就位），联系人、电话、各项时间明细、备注和「改时间 / 取消单」都收在卡片的<b>「展开详情」</b>里，点一下才看。空闲 / 待命卡片保留位置，其余信息同样折叠。派单时填的<b>「提醒确认就位时间」</b>到点司机还没就位，卡片会橙红标出提醒你打电话确认。手机上六列<b>横向并排</b>（和电脑一样），左右滑动或点看板上方标签切换列；每列人数多了就在列里上下滑，页面不会被拉长。<br>🕐 <b>派单排序：</b>工具栏里可选排序，默认<b>按时间先后（早 → 晚）</b>——每列里有单的卡片按用车时间从早到晚排，最早要跑的一单排最上面；排序用的时间优先看「工作开始」，没填时依次看「要求就位」「计划出发」「派单日期」，卡片上黑标显示的就是这个时间。没填任何时间的单排在最后。也可以切换成晚 → 早，或按派单（通知）时间排。<br>🍎 <b>iPhone 小提示：</b>弹窗从底部弹出，点弹窗外空白处可关闭；日期/时间用系统滚轮选；如果输入时页面放大，是旧版文件，换这个新版就不会了。</div>
+<div class="hint">💡 <b>怎么用：</b>派单（=已通知司机，卡片上会打上「已通知司机 ✓」标记和通知时间）→「已就位」→「开始工作」→「工作结束」。到了<b>「工作结束」不会自动往下走</b>，会弹窗让你选：<b>继续工作</b>、<b>待命</b>或<b>收工</b>。电话号码点一下就能直接拨号。卡片已<b>精简</b>：默认只显示<b>时间、行程、用车人</b>和要紧提醒（超时、该确认就位），联系人、电话、各项时间明细、备注和「改时间 / 取消单」都收在卡片的<b>「展开详情」</b>里，点一下才看。空闲 / 待命卡片保留位置，其余信息同样折叠。派单时填的<b>「提醒确认就位时间」</b>到点司机还没就位，卡片会橙红标出提醒你打电话确认。手机上六列<b>横向并排</b>（和电脑一样），左右滑动或点看板上方标签切换列；每列人数多了就在列里上下滑，页面不会被拉长。<br>🕐 <b>派单排序：</b>工具栏里可选排序，默认<b>按时间先后（早 → 晚）</b>——每列里有单的卡片按用车时间从早到晚排，最早要跑的一单排最上面；排序用的时间优先看「工作开始」，没填时依次看「要求就位」「计划出发」「派单日期」，卡片上黑标显示的就是这个时间。没填任何时间的单排在最后。也可以切换成晚 → 早，或按派单（通知）时间排。<br>☁️ <b>云端同步：</b>手机和电脑用<b>同一个邮箱</b>登录（工具栏「云端同步」注册/登录），数据会自动同步，两边看到的是同一份；改动后约 1 秒自动上传，没网时先存本地、恢复后自动补传，同步失败工具栏会标红、点「重试同步」再传。第一次在新设备登录时，若云端已有数据会<b>以云端为准</b>覆盖本机这份。没登录时看板照常纯本地使用，不受任何影响。<br>🍎 <b>iPhone 小提示：</b>弹窗从底部弹出，点弹窗外空白处可关闭；日期/时间用系统滚轮选；如果输入时页面放大，是旧版文件，换这个新版就不会了。</div>
 
 <div id="emptyAll" class="empty-all" style="display:none">
 <h2>还没有司机，先录人</h2>
@@ -226,7 +233,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
 <div id="histList"></div>
 </section>
 </div>
-<footer>状态流程：空闲 / 待命（都记当前位置）→ 已派单（已通知司机）→ 已就位 → 工作中 → 工作结束 → 你定：继续工作 / 待命 / 收工。超过「预计回来」还没回来卡片变红；到「确认就位提醒」时间司机还没就位，卡片橙红提醒你打电话确认。派单排序默认按时间先后（工作开始 → 要求就位 → 计划出发 → 派单日期）早到晚排列，可在工具栏切换方向或改为按派单时间排，排序选择只存本机浏览器、不随备份导出。<br>iOS 说明：本页在 iPhone Safari 中可直接使用，也可「添加到主屏幕」全屏打开；数据保存在本机 Safari 中，不会自动同步到电脑，跨设备请用「导出备份 / 导入备份」搬运，或在一台设备上固定使用。</footer>
+<footer>状态流程：空闲 / 待命（都记当前位置）→ 已派单（已通知司机）→ 已就位 → 工作中 → 工作结束 → 你定：继续工作 / 待命 / 收工。超过「预计回来」还没回来卡片变红；到「确认就位提醒」时间司机还没就位，卡片橙红提醒你打电话确认。派单排序默认按时间先后（工作开始 → 要求就位 → 计划出发 → 派单日期）早到晚排列，可在工具栏切换方向或改为按派单时间排，排序选择只存本机浏览器、不随备份导出。<br>iOS 说明：本页在 iPhone Safari 中可直接使用，也可「添加到主屏幕」全屏打开；数据保存在本机 Safari 中，登录云端同步后，手机和电脑用同一个邮箱登录即可自动同步同一份数据；没登录时跨设备请用「导出备份 / 导入备份」搬运。</footer>
 
 <!-- 司机弹窗 -->
 <div class="overlay" id="mDriver"><div class="sheet">
@@ -306,6 +313,22 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
   <div class="row-btns"><button class="btn" style="background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bg)" onclick="finishStandby()">🟡 待命</button><button class="btn dark" onclick="finishOffDuty()">✓ 收工</button></div>
 </div></div>
 
+<!-- 云端同步登录弹窗 -->
+<div class="overlay" id="mAuth"><div class="sheet">
+  <h2>☁️ 云端同步</h2><div class="sub">用邮箱登录后，手机和电脑打开看板会自动同步同一份数据；改动约 1 秒后自动上传。没登录或没网时，看板照常本地使用，不受影响。</div>
+  <div id="authLoggedOut">
+  <label>邮箱</label><input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email">
+  <label>密码</label><input type="password" id="authPw" placeholder="至少 6 位" autocomplete="current-password">
+  <div id="authMsg" style="font-size:13.5px;line-height:1.6;margin-top:10px;min-height:20px"></div>
+  <div class="row-btns"><button class="btn" onclick="closeAll()">取消</button><button class="btn" onclick="doSignup()">注册</button><button class="btn primary" onclick="doLogin()">登录</button></div>
+  <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:8px">第一次用点「注册」，注册完直接自动登录，不用去邮箱点确认。之后在另一台设备上用同一个邮箱点「登录」，数据就同步过来了（云端已有数据时以云端为准）。</div>
+  </div>
+  <div id="authLoggedIn" style="display:none">
+  <div class="kv" id="authWho" style="font-size:14px"></div>
+  <div class="row-btns"><button class="btn" onclick="closeAll()">关闭</button><button class="btn" onclick="manualSync()">立即同步一次</button><button class="btn danger" onclick="doLogout()">退出登录</button></div>
+  </div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -345,7 +368,23 @@ if(!t.notifiedAt&&t.createdAt)t.notifiedAt=t.createdAt;
 });
 }
 normalizeState();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+/* —— 云端同步（Supabase）状态：登录态与本地保存时间单独存，不动原数据键 —— */
+var SB_URL='https://lzpdwhnqiunfzyivztib.supabase.co';
+var SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6cGR3aG5xaXVuZnp5aXZ6dGliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMDg1NDUsImV4cCI6MjExMTg4NDU0NX0.pjGleOKdj0-28nGAPXk1LOKjKepb2jOrntoMJs3Iukw';
+var AUTH_KEY='dispatch_board_auth_v1';
+var META_KEY='dispatch_board_meta_v1';
+var sbSession=null;
+try{var _ss=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');if(_ss&&_ss.access_token)sbSession=_ss;}catch(e){}
+var localSavedAt=0,_cloudTs=0;
+try{var _mm=JSON.parse(localStorage.getItem(META_KEY)||'null');if(_mm){localSavedAt=+_mm.savedAt||0;_cloudTs=+_mm.cloudTs||0;}}catch(e){}
+var _applyingRemote=false,_pushTimer=null,_syncState='off',_lastSyncAt=0,_syncing=false;
+function persistMeta(){try{localStorage.setItem(META_KEY,JSON.stringify({savedAt:localSavedAt,cloudTs:_cloudTs}));}catch(e){}}
+function save(){
+try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+if(_applyingRemote)return; /* 正在套用云端数据：只落本地，不回推、不改本地保存时间 */
+localSavedAt=Date.now();persistMeta();
+schedulePush();
+}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
@@ -923,6 +962,173 @@ if(best!==_boardActiveIdx){_boardActiveIdx=best;updateBoardNav();var nav=documen
 })();
 setInterval(render,60000); // 每分钟刷新一次超时状态
 setInterval(checkIosBar,60000);
+
+/* ================= 云端同步（Supabase，纯 fetch 调 REST，不引外部库） =================
+   未登录 / 断网时以上逻辑全部不触发，看板保持纯本地模式。 */
+function persistSession(){try{if(sbSession)localStorage.setItem(AUTH_KEY,JSON.stringify(sbSession));else localStorage.removeItem(AUTH_KEY);}catch(e){}}
+function sbErr(j){if(!j)return '网络不通，请检查网络';return j.error_description||j.msg||j.message||(typeof j.error==='string'?j.error:'')||'未知错误';}
+function sbAuth(path,body){
+return fetch(SB_URL+path,{method:'POST',headers:{'apikey':SB_ANON,'Content-Type':'application/json'},body:JSON.stringify(body)})
+.then(function(r){return r.json().catch(function(){return null;}).then(function(j){return{ok:r.ok,status:r.status,json:j};});})
+.catch(function(){return{ok:false,status:0,json:null};});
+}
+function saveSessionFrom(j){
+sbSession={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(((+j.expires_in)||3600)*1000),userId:j.user?j.user.id:'',email:j.user?j.user.email:''};
+persistSession();
+}
+function refreshSession(){
+if(!sbSession)return Promise.resolve(false);
+return sbAuth('/auth/v1/token?grant_type=refresh_token',{refresh_token:sbSession.refresh_token}).then(function(res){
+if(res.ok&&res.json&&res.json.access_token){var em=sbSession.email,ui=sbSession.userId;saveSessionFrom(res.json);if(!sbSession.email)sbSession.email=em;if(!sbSession.userId)sbSession.userId=ui;persistSession();return true;}
+sbSession=null;persistSession();renderSyncUI();return false;
+});
+}
+function ensureToken(){
+if(!sbSession)return Promise.resolve(false);
+if(sbSession.expires_at&&Date.now()<sbSession.expires_at-60000)return Promise.resolve(true);
+return refreshSession();
+}
+function sbHeaders(extra){
+var h={'apikey':SB_ANON,'Content-Type':'application/json'};
+if(sbSession&&sbSession.access_token)h['Authorization']='Bearer '+sbSession.access_token;
+if(extra)for(var k in extra)h[k]=extra[k];
+return h;
+}
+function sbRest(path,opts){
+opts=opts||{};
+function go(){return fetch(SB_URL+path,{method:opts.method||'GET',headers:sbHeaders(opts.headers),body:opts.body||undefined});}
+return go().then(function(r){
+if(r.status===401&&sbSession)return refreshSession().then(function(ok){return ok?go():r;});
+return r;
+});
+}
+function setSyncStatus(st){_syncState=st;renderSyncUI();}
+function renderSyncUI(){
+var el=document.getElementById('syncStatus');if(!el)return;
+var btn=document.getElementById('syncBtn');var rt=document.getElementById('syncRetry');
+if(rt)rt.style.display=(_syncState==='fail'&&sbSession)?'':'none';
+if(!sbSession){el.textContent='☁️ 未登录 · 仅本地保存';el.className='sync-pill';if(btn)btn.textContent='☁️ 云端同步';return;}
+if(btn)btn.textContent='☁️ '+(sbSession.email||'云端同步');
+if(_syncState==='busy'){el.textContent='☁️ 同步中…';el.className='sync-pill busy';}
+else if(_syncState==='fail'){el.textContent='☁️ 同步失败 · 本地数据都在';el.className='sync-pill fail';}
+else if(_lastSyncAt){el.textContent='☁️ 已同步 · '+fmtShort(new Date(_lastSyncAt).toISOString());el.className='sync-pill ok';}
+else{el.textContent='☁️ 已登录';el.className='sync-pill ok';}
+}
+/* 本地每次 save 后防抖约 1 秒自动上传 */
+function schedulePush(){
+if(!sbSession||_applyingRemote)return;
+if(_pushTimer)clearTimeout(_pushTimer);
+setSyncStatus('busy');
+_pushTimer=setTimeout(function(){_pushTimer=null;pushCloud();},1000);
+}
+function pushCloud(){
+if(!sbSession)return Promise.resolve(false);
+setSyncStatus('busy');
+var ts=Date.now();
+var body=JSON.stringify({owner:sbSession.userId,data:state,updated_at:new Date(ts).toISOString()});
+return ensureToken().then(function(ok){
+if(!ok)throw new Error('token');
+return sbRest('/rest/v1/board_state?on_conflict=owner',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:body});
+}).then(function(r){
+if(!r.ok)throw new Error('push '+r.status);
+_cloudTs=ts;_lastSyncAt=Date.now();persistMeta();setSyncStatus('ok');return true;
+}).catch(function(){setSyncStatus('fail');return false;});
+}
+function pullCloud(){
+return ensureToken().then(function(ok){
+if(!ok)return null;
+return sbRest('/rest/v1/board_state?owner=eq.'+encodeURIComponent(sbSession.userId)+'&select=data,updated_at').then(function(r){
+if(!r.ok)throw new Error('pull '+r.status);
+return r.json();
+}).then(function(rows){
+if(!rows||!rows.length)return{empty:true};
+return{empty:false,data:rows[0].data,updatedAt:rows[0].updated_at?new Date(rows[0].updated_at).getTime():0};
+});
+});
+}
+function applyRemote(data,cloudTs){
+if(!data||typeof data!=='object')return;
+_applyingRemote=true;
+state=data;normalizeState();
+try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+_cloudTs=cloudTs||0;localSavedAt=_cloudTs;persistMeta();
+_applyingRemote=false;
+_lastSyncAt=Date.now();setSyncStatus('ok');
+render();
+}
+/* 拉取并对账：云端空+本地有→首次上传；两边都有→新的一份覆盖旧的一份 */
+function syncReconcile(){
+if(!sbSession||_syncing)return Promise.resolve();
+_syncing=true;setSyncStatus('busy');
+return pullCloud().then(function(res){
+_syncing=false;
+if(!res){setSyncStatus(sbSession?'fail':'off');return;}
+if(res.empty){
+if(state.drivers.length||state.tasks.length){pushCloud().then(function(ok){if(ok)toast('本地数据已首次同步到云端 ☁️');});}
+else{_lastSyncAt=Date.now();setSyncStatus('ok');}
+return;
+}
+var cloudTs=res.updatedAt||0;
+var pendingLocal=localSavedAt>_cloudTs;
+var cloudNewer=cloudTs>_cloudTs;
+if(cloudNewer&&(!pendingLocal||cloudTs>=localSavedAt)){
+applyRemote(res.data,cloudTs);
+toast('已按云端最新数据更新看板 ☁️');
+}else if(pendingLocal){
+pushCloud();
+}else{
+_cloudTs=cloudTs;_lastSyncAt=Date.now();persistMeta();setSyncStatus('ok');
+}
+}).catch(function(){_syncing=false;setSyncStatus('fail');});
+}
+function retrySync(){if(!sbSession){openAuth();return;}syncReconcile();}
+function manualSync(){closeAll();syncReconcile().then(function(){if(_syncState==='ok')toast('同步完成 ✓');else if(_syncState==='fail')toast('同步失败，本地数据都在，稍后再试');});}
+/* —— 登录 / 注册弹窗 —— */
+function openAuth(){
+closeAll();
+var out=document.getElementById('authLoggedOut'),inn=document.getElementById('authLoggedIn');
+if(sbSession){out.style.display='none';inn.style.display='block';document.getElementById('authWho').innerHTML='已登录：<b>'+esc(sbSession.email||'')+'</b><br>本地有改动会自动同步到云端；换设备时用同一个邮箱登录即可看到同一份数据。';}
+else{out.style.display='block';inn.style.display='none';setAuthMsg('');}
+document.getElementById('mAuth').classList.add('open');
+}
+function setAuthMsg(m,ok){var el=document.getElementById('authMsg');if(!el)return;el.textContent=m||'';el.style.color=ok?'var(--green)':'var(--red)';}
+function authCreds(){
+var email=document.getElementById('authEmail').value.trim();
+var pw=document.getElementById('authPw').value;
+if(!email||email.indexOf('@')<0){setAuthMsg('先填一个正确的邮箱');return null;}
+if(!pw||pw.length<6){setAuthMsg('密码至少 6 位');return null;}
+return{email:email,password:pw};
+}
+function afterLogin(msg){closeAll();renderSyncUI();toast(msg);syncReconcile();}
+function doLogin(){
+var c=authCreds();if(!c)return;setAuthMsg('登录中…',true);
+sbAuth('/auth/v1/token?grant_type=password',c).then(function(res){
+if(res.ok&&res.json&&res.json.access_token){saveSessionFrom(res.json);afterLogin('登录成功，开始同步 ☁️');}
+else setAuthMsg('登录失败：'+sbErr(res.json));
+});
+}
+function doSignup(){
+var c=authCreds();if(!c)return;setAuthMsg('注册中…',true);
+sbAuth('/auth/v1/signup',c).then(function(res){
+if(res.json&&res.json.access_token){saveSessionFrom(res.json);afterLogin('注册成功，已自动登录 ☁️');}
+else if(res.ok&&res.json&&res.json.user){
+sbAuth('/auth/v1/token?grant_type=password',c).then(function(r2){
+if(r2.ok&&r2.json&&r2.json.access_token){saveSessionFrom(r2.json);afterLogin('注册成功，已自动登录 ☁️');}
+else setAuthMsg('注册好了，但自动登录失败，请点「登录」');
+});
+}
+else setAuthMsg('注册失败：'+sbErr(res.json));
+});
+}
+function doLogout(){
+sbSession=null;persistSession();_cloudTs=0;persistMeta();_syncState='off';closeAll();renderSyncUI();
+toast('已退出登录，看板继续本地保存');
+}
+/* 页面重新打开 / 回到前台时，若已登录自动拉一次云端 */
+window.addEventListener('focus',function(){if(sbSession)syncReconcile();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&sbSession)syncReconcile();});
+renderSyncUI();
+if(sbSession)syncReconcile();
 </script>
 </body>
 </html>
