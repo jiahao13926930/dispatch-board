@@ -42,6 +42,7 @@ a{color:var(--blue)}
 .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:1240px;margin:14px auto 0}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.stats{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:10px}.stat b{font-size:24px}.stat span{font-size:12px}.top h1{font-size:20px}}
+@media(max-width:900px){.top{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:12px}.top p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}.hint{font-size:12px;padding:8px 10px;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.wrap{padding-top:10px}}
 .stat{background:#fff;color:#111;border-radius:12px;padding:12px 14px}
 @media(prefers-color-scheme:dark){.stat{background:#242b27;color:#fff}}
 .stat b{font-size:28px;line-height:1;display:block}
@@ -76,12 +77,31 @@ a{color:var(--blue)}
 .ios-bar b{font-size:15px}
 .ios-bar button{float:right;border:0;background:transparent;font-size:20px;line-height:1;min-height:32px;min-width:32px;color:inherit;padding:0}
 .hint{font-size:12.5px;color:var(--muted);line-height:1.6;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
-.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;align-items:start}
-@media(max-width:600px){.board{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;align-items:start}
+.board-nav{display:none}
+.board-hint{display:none}
+.board-dots{display:none}
+@media(max-width:900px){
+.board{display:flex;flex-direction:row;align-items:stretch;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:12px;gap:10px;margin:0 -12px;padding:4px 12px 14px;scrollbar-width:none}
+.board::-webkit-scrollbar{display:none}
+.board-hint{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 8px;line-height:1.5}
+.board-hint .arr{color:var(--text);font-size:15px}
+.board-nav{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 10px;margin:0 -2px}
+.board-nav::-webkit-scrollbar{display:none}
+.board-nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:13.5px;font-weight:800;white-space:nowrap}
+.board-nav button.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+.board-nav button .n{background:var(--surface2);color:var(--text);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;padding:0 5px}
+.board-nav button.active .n{background:#fff;color:#111}
+.board-dots{display:flex;justify-content:center;gap:6px;padding:2px 0 10px}
+.board-dots i{width:7px;height:7px;border-radius:50%;background:var(--line);display:block;transition:.2s}
+.board-dots i.on{width:20px;border-radius:999px;background:var(--dark)}
+}
 .col{background:var(--surface2);border-radius:16px;padding:10px;display:flex;flex-direction:column;max-height:min(76vh,860px);max-height:min(76dvh,860px)}
-@media(max-width:600px){.col{max-height:68dvh}}
+@media(max-width:900px){.col{flex:0 0 84vw;max-width:340px;min-width:272px;max-height:none;height:min(72vh,720px);height:min(72dvh,720px);scroll-snap-align:start;scroll-snap-stop:always}}
+@media(max-width:900px) and (orientation:landscape){.col{flex-basis:44vw;max-width:360px;height:min(78dvh,720px)}}
+@media(max-width:380px){.col{flex-basis:88vw;min-width:0}}
 .col-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 8px;flex:none}
-.col-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 2px 2px 0;scrollbar-width:thin}
+.col-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 2px 2px 0;scrollbar-width:thin;flex:1;min-height:0}
 .col-body .card:last-child{margin-bottom:2px}
 .col-body .empty{margin-bottom:2px}
 .col-head strong{font-size:14px}
@@ -181,7 +201,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
 <button class="btn small dl-btn" onclick="downloadSelf()">⬇ 下载单文件到本地</button>
 </div>
 
-<div class="hint">💡 <b>怎么用：</b>派单（=已通知司机，卡片上会打上「已通知司机 ✓」标记和通知时间）→「已就位」→「开始工作」→「工作结束」。到了<b>「工作结束」不会自动往下走</b>，会弹窗让你选：<b>继续工作</b>、<b>待命</b>或<b>收工</b>。电话号码点一下就能直接拨号。卡片已<b>精简</b>：默认只显示<b>时间、行程、用车人</b>和要紧提醒（超时、该确认就位），联系人、电话、各项时间明细、备注和「改时间 / 取消单」都收在卡片的<b>「展开详情」</b>里，点一下才看。空闲 / 待命卡片保留位置，其余信息同样折叠。派单时填的<b>「提醒确认就位时间」</b>到点司机还没就位，卡片会橙红标出提醒你打电话确认。每列人数多了就在列里上下滑，页面不会被拉长。<br>🕐 <b>派单排序：</b>工具栏里可选排序，默认<b>按时间先后（早 → 晚）</b>——每列里有单的卡片按用车时间从早到晚排，最早要跑的一单排最上面；排序用的时间优先看「工作开始」，没填时依次看「要求就位」「计划出发」「派单日期」，卡片上黑标显示的就是这个时间。没填任何时间的单排在最后。也可以切换成晚 → 早，或按派单（通知）时间排。<br>🍎 <b>iPhone 小提示：</b>弹窗从底部弹出，点弹窗外空白处可关闭；日期/时间用系统滚轮选；如果输入时页面放大，是旧版文件，换这个新版就不会了。</div>
+<div class="hint">💡 <b>怎么用：</b>派单（=已通知司机，卡片上会打上「已通知司机 ✓」标记和通知时间）→「已就位」→「开始工作」→「工作结束」。到了<b>「工作结束」不会自动往下走</b>，会弹窗让你选：<b>继续工作</b>、<b>待命</b>或<b>收工</b>。电话号码点一下就能直接拨号。卡片已<b>精简</b>：默认只显示<b>时间、行程、用车人</b>和要紧提醒（超时、该确认就位），联系人、电话、各项时间明细、备注和「改时间 / 取消单」都收在卡片的<b>「展开详情」</b>里，点一下才看。空闲 / 待命卡片保留位置，其余信息同样折叠。派单时填的<b>「提醒确认就位时间」</b>到点司机还没就位，卡片会橙红标出提醒你打电话确认。手机上六列<b>横向并排</b>（和电脑一样），左右滑动或点看板上方标签切换列；每列人数多了就在列里上下滑，页面不会被拉长。<br>🕐 <b>派单排序：</b>工具栏里可选排序，默认<b>按时间先后（早 → 晚）</b>——每列里有单的卡片按用车时间从早到晚排，最早要跑的一单排最上面；排序用的时间优先看「工作开始」，没填时依次看「要求就位」「计划出发」「派单日期」，卡片上黑标显示的就是这个时间。没填任何时间的单排在最后。也可以切换成晚 → 早，或按派单（通知）时间排。<br>🍎 <b>iPhone 小提示：</b>弹窗从底部弹出，点弹窗外空白处可关闭；日期/时间用系统滚轮选；如果输入时页面放大，是旧版文件，换这个新版就不会了。</div>
 
 <div id="emptyAll" class="empty-all" style="display:none">
 <h2>还没有司机，先录人</h2>
@@ -190,7 +210,10 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 28px;color:var(--muted);fon
 <button class="btn" onclick="openPaste()">📋 粘贴行程单</button>
 </div>
 
+<div class="board-hint"><span class="arr">⇆</span><span>手机上和电脑一样横向排：<b>左右滑动</b>切换状态列，点下方标签可直接跳到那一列；竖屏露出一列、横屏能同屏看更多列。</span></div>
+<nav class="board-nav" id="boardNav" aria-label="状态列导航"></nav>
 <div class="board" id="board"></div>
+<div class="board-dots" id="boardDots" aria-hidden="true"></div>
 
 <section class="history">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -373,6 +396,19 @@ var na3=taskNotifyMs(ta),nb3=taskNotifyMs(tb);if(na3===null&&nb3===null)return 0
 return arr;
 }
 
+var _boardActiveIdx=0;
+function scrollToCol(idx){
+var board=document.getElementById('board');if(!board)return;
+var cols=board.querySelectorAll('.col');if(!cols[idx])return;
+_boardActiveIdx=idx;
+board.scrollTo({left:cols[idx].offsetLeft-board.offsetLeft-12,behavior:'smooth'});
+updateBoardNav();
+var nav=document.getElementById('boardNav');if(nav&&nav.children[idx]){try{nav.children[idx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}catch(e){}}
+}
+function updateBoardNav(){
+var nav=document.getElementById('boardNav');if(nav){for(var i=0;i<nav.children.length;i++){nav.children[i].classList.toggle('active',i===_boardActiveIdx);}}
+var dots=document.getElementById('boardDots');if(dots){for(var j=0;j<dots.children.length;j++){dots.children[j].classList.toggle('on',j===_boardActiveIdx);}}
+}
 function render(){
 var q=(document.getElementById('q').value||'').trim().toLowerCase();
 var idle=0,standby=0,out=0,over=0,dueContact=0;
@@ -387,7 +423,8 @@ document.getElementById('sContact').textContent=dueContact;
 document.getElementById('sOver').textContent=over;
 document.getElementById('emptyAll').style.display=state.drivers.length===0?'block':'none';
 var _sortSel=document.getElementById('sortMode');if(_sortSel&&_sortSel.value!==sortMode)_sortSel.value=sortMode;
-var board=document.getElementById('board');board.innerHTML='';
+var board=document.getElementById('board');var _savedScroll=board?board.scrollLeft:0;board.innerHTML='';
+var _counts=[];
 STATUSES.forEach(function(st){
 var list=state.drivers.filter(function(d){
 if(driverStatus(d)!==st.id)return false;
@@ -397,7 +434,8 @@ var hay=(d.name+' '+(d.plate||'')+' '+(d.car||'')+' '+(d.location||'')+' '+((t&&
 return hay.indexOf(q)>-1;
 });
 list=sortDriverList(list,st.id);
-var col=document.createElement('div');col.className='col';
+_counts.push(list.length);
+var col=document.createElement('div');col.className='col';col.setAttribute('data-status',st.id);
 var h='<div class="col-head"><strong><span class="dot" style="background:'+st.color+'"></span>'+st.label+'</strong><span class="count">'+list.length+'</span></div>';
 h+='<div class="col-body">';
 if(list.length===0)h+='<div class="empty">暂无司机</div>';
@@ -405,6 +443,15 @@ list.forEach(function(d){h+=cardHTML(d,st);});
 h+='</div>';
 col.innerHTML=h;board.appendChild(col);
 });
+/* 横向导航（仅手机显示，桌面 CSS 隐藏）：标签 + 圆点，与横滑位置同步 */
+(function(){
+var nav=document.getElementById('boardNav');
+if(nav){nav.innerHTML=STATUSES.map(function(st,i){return '<button type="button" onclick="scrollToCol('+i+')"><span class="dot" style="background:'+st.color+';margin-right:0"></span>'+esc(st.label)+'<span class="n">'+_counts[i]+'</span></button>';}).join('');}
+var dots=document.getElementById('boardDots');
+if(dots){dots.innerHTML=STATUSES.map(function(){return '<i></i>';}).join('');}
+if(board&&_savedScroll)board.scrollLeft=_savedScroll;
+updateBoardNav();
+})();
 // history
 var done=state.tasks.filter(function(t){return t.status==='done'||t.status==='cancelled';}).slice().sort(function(a,b){return (b.completedAt||'')<(a.completedAt||'')?-1:1;}).slice(0,60);
 var hl=document.getElementById('histList');
@@ -535,6 +582,7 @@ if(nx.to==='working'&&!t.workAt)t.workAt=now;
 if(nx.to==='returning'){t.returnAt=now;t.status='returning';save();render();openAfter(t);return;}
 t.status=nx.to;toast('状态已更新：'+FLOW_LABEL[nx.to]);
 save();render();
+(function(){var idx={'assigned':2,'arrived':3,'working':4,'returning':5}[nx.to];if(idx!==undefined&&window.innerWidth<=900)setTimeout(function(){scrollToCol(idx);},60);})();
 }
 /* 工作结束后的分支：继续工作 / 待命 / 收工（不自动推进） */
 function continueWorkById(taskId){
@@ -729,6 +777,7 @@ save();closeAll();
 // 清掉搜索框，避免残留的搜索词把刚派的单过滤掉、看起来像没派上
 document.getElementById('q').value='';
 render();toast('已派单并通知 '+(d?d.name:'司机')+' ✓，看「已派单 · 已通知」列');
+if(window.innerWidth<=900)setTimeout(function(){scrollToCol(2);},60);
 }
 /* 粘贴识别 */
 function openPaste(){closeAll();document.getElementById('parseBox').style.display='none';document.getElementById('mPaste').classList.add('open');setTimeout(function(){document.getElementById('pasteText').focus();},80);}
@@ -857,6 +906,21 @@ else if(b)b.classList.remove('show');
 }
 checkIosBar();
 render();
+/* 横滑时同步上方标签和下方圆点高亮 */
+(function(){
+var board=document.getElementById('board');if(!board)return;
+var ticking=false;
+board.addEventListener('scroll',function(){
+if(ticking)return;ticking=true;
+requestAnimationFrame(function(){
+ticking=false;
+var cols=board.querySelectorAll('.col');if(!cols.length)return;
+var best=0,bestDist=1e12;
+for(var i=0;i<cols.length;i++){var d=Math.abs(cols[i].offsetLeft-board.offsetLeft-12-board.scrollLeft);if(d<bestDist){bestDist=d;best=i;}}
+if(best!==_boardActiveIdx){_boardActiveIdx=best;updateBoardNav();var nav=document.getElementById('boardNav');if(nav&&nav.children[best]){try{nav.children[best].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}catch(e){}}}
+});
+},{passive:true});
+})();
 setInterval(render,60000); // 每分钟刷新一次超时状态
 setInterval(checkIosBar,60000);
 </script>
