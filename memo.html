@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>司机调度备忘表</title>
+<style>
+  :root{
+    --bg:#f4f2ec; --panel:#fffdf8; --panel2:#fbf9f3; --ink:#1d1b16; --ink2:#5c574c; --ink3:#8a8478;
+    --line:#ddd6c6; --line2:#c9c1ad;
+    --amber:#b97e0a; --amber-bg:#fdf0c3; --amber-ink:#6d4a00;
+    --blue:#1d5fb8; --blue-bg:#dcebfd; --blue-ink:#123f78;
+    --violet:#6d3fc0; --violet-bg:#e9defc; --violet-ink:#472a85;
+    --green:#177245; --green-bg:#d5efdd; --green-ink:#0d4d2c;
+    --teal:#0f766e; --teal-bg:#ccf0ec; --teal-ink:#084f4a;
+    --gray-bg:#e8e5dd; --gray-ink:#5c574c;
+    --done-bg:#e3e0d8; --done-ink:#8a8478;
+    --red:#c22f2f; --red-bg:#fde3e0;
+    --accent:#b3541e; --accent-ink:#fff;
+    --shadow:0 1px 3px rgba(40,32,10,.12), 0 4px 14px rgba(40,32,10,.06);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#171512; --panel:#221f1a; --panel2:#1d1b17; --ink:#f0ead9; --ink2:#b8b1a0; --ink3:#857f6f;
+      --line:#3a362c; --line2:#4d483a;
+      --amber-bg:#4a3a08; --amber-ink:#ffd968;
+      --blue-bg:#173a66; --blue-ink:#a9ccff;
+      --violet-bg:#35215e; --violet-ink:#d3bdfc;
+      --green-bg:#123d26; --green-ink:#9fe3b6;
+      --teal-bg:#0c3833; --teal-ink:#93e6dc;
+      --gray-bg:#33302a; --gray-ink:#b8b1a0;
+      --done-bg:#2a2823; --done-ink:#857f6f;
+      --red-bg:#4a1d1a;
+      --shadow:0 1px 3px rgba(0,0,0,.5), 0 4px 14px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px;line-height:1.45}
+  button,[role="button"],select,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:var(--blue)}
+  .wrap{max-width:1440px;margin:0 auto;padding:14px 14px 40px}
+
+  /* ---------- 头部说明 ---------- */
+  .howto{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 14px;font-size:13.5px;color:var(--ink2);box-shadow:var(--shadow)}
+  .howto b{color:var(--ink)}
+  .howto .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:1px;margin:0 1px}
+
+  /* ---------- 工具栏 ---------- */
+  .toolbar{position:sticky;top:0;z-index:40;background:var(--bg);padding:12px 0 10px}
+  .rowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .rowline + .rowline{margin-top:8px}
+  .datetabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .chipbtn{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);
+    background:var(--panel);font-size:14px}
+  .chipbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+  input[type="date"]{min-height:38px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);padding:4px 10px}
+  .spacer{flex:1}
+  .actbtn{min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-size:14.5px;font-weight:600}
+  .actbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .actbtn:active{transform:translateY(1px)}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .fbtn{min-height:38px;padding:6px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);font-size:14px}
+  .fbtn .n{font-weight:700;margin-left:3px}
+  .fbtn.on{border-color:currentColor;font-weight:700;box-shadow:inset 0 0 0 1px currentColor}
+  .fbtn[data-f="all"].on{background:var(--ink);color:var(--bg)}
+  .fbtn[data-f="standby"]{color:var(--amber-ink)} .fbtn[data-f="standby"].on{background:var(--amber-bg)}
+  .fbtn[data-f="pending"]{color:var(--violet-ink)} .fbtn[data-f="pending"].on{background:var(--violet-bg)}
+  .fbtn[data-f="working"]{color:var(--blue-ink)} .fbtn[data-f="working"].on{background:var(--blue-bg)}
+  .fbtn[data-f="free"]{color:var(--gray-ink)} .fbtn[data-f="free"].on{background:var(--gray-bg)}
+  .switch{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 12px;border:1px solid var(--line2);
+    border-radius:999px;background:var(--panel);font-size:14px;cursor:pointer;user-select:none}
+  .switch input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+  .summary{font-size:13px;color:var(--ink2)}
+  .summary b{color:var(--ink)}
+
+  /* ---------- 看板 ---------- */
+  .board{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .brow{display:flex;border-top:1px solid var(--line)}
+  .brow:first-child{border-top:none}
+  .brow.hiddenrow{display:none}
+  .driver{flex:0 0 228px;width:228px;padding:10px 12px;border-right:1px solid var(--line2);
+    background:var(--panel2);position:sticky;left:0;z-index:5}
+  .driver .nm{font-size:16.5px;font-weight:700;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .driver .meta{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.5}
+  .driver .meta a{color:var(--blue);text-decoration:none;font-variant-numeric:tabular-nums}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;
+    padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .badge small{font-weight:500;opacity:.85}
+  .st-standby{background:var(--amber-bg);color:var(--amber-ink)}
+  .st-notified{background:var(--violet-bg);color:var(--violet-ink)}
+  .st-working{background:var(--blue-bg);color:var(--blue-ink)}
+  .st-departed{background:var(--teal-bg);color:var(--teal-ink)}
+  .st-arrived{background:var(--green-bg);color:var(--green-ink)}
+  .st-done{background:var(--done-bg);color:var(--done-ink)}
+  .st-note{background:var(--gray-bg);color:var(--gray-ink)}
+  .st-free{background:var(--gray-bg);color:var(--gray-ink)}
+  .waitinfo{font-size:12px;color:var(--amber-ink);font-weight:600;margin-top:3px}
+  .addmini{margin-top:7px;min-height:34px;padding:4px 12px;border-radius:7px;border:1px dashed var(--line2);
+    background:transparent;color:var(--ink2);font-size:13px}
+  .addmini:hover{color:var(--ink);border-color:var(--ink3)}
+  .track{flex:1;min-width:0;display:flex;gap:8px;align-items:stretch;overflow-x:auto;padding:10px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .track .empty{align-self:center;color:var(--ink3);font-size:13px;padding:6px 4px;white-space:nowrap}
+  .memo{flex:0 0 auto;width:238px;max-width:78vw;border-radius:9px;padding:8px 10px 7px;position:relative;
+    border:1px solid var(--line2);background:var(--panel);display:flex;flex-direction:column;gap:3px}
+  .memo.live{border-width:1.5px}
+  .memo.live.s-standby{background:var(--amber-bg);border-color:var(--amber)}
+  .memo.live.s-notified{background:var(--violet-bg);border-color:var(--violet)}
+  .memo.live.s-working{background:var(--blue-bg);border-color:var(--blue)}
+  .memo.live.s-departed{background:var(--teal-bg);border-color:var(--teal)}
+  .memo.live.s-arrived{background:var(--green-bg);border-color:var(--green)}
+  .memo.live.s-note{background:var(--panel2)}
+  .memo.ended{opacity:.55;background:var(--done-bg);border-color:var(--line)}
+  .memo .top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .memo .tm{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+  .memo .rec{font-size:11.5px;color:var(--ink3);margin-left:auto;font-variant-numeric:tabular-nums}
+  .memo .ct{font-size:13.5px;line-height:1.5;word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .memo .loc{font-size:12.5px;color:var(--ink2)}
+  .memo .ops{display:flex;gap:4px;margin-top:auto;padding-top:5px;flex-wrap:wrap}
+  .memo .ops button{min-height:32px;padding:3px 9px;font-size:12.5px;border-radius:6px;border:1px solid var(--line2);background:var(--panel)}
+  .memo.ended .ops button{background:transparent}
+  .conflict{font-size:12px;font-weight:700;color:var(--red);background:var(--red-bg);border-radius:5px;padding:1px 6px}
+  .memo.alert{border:2px solid var(--red);box-shadow:0 0 0 3px var(--red-bg), var(--shadow)}
+  .endednote{font-size:11.5px;color:var(--ink3)}
+  .boardwrap{overflow-x:auto}
+  .noresult{padding:26px;text-align:center;color:var(--ink3)}
+
+  /* ---------- 弹窗 ---------- */
+  .mask{position:fixed;inset:0;background:rgba(20,16,8,.48);z-index:80;display:none;align-items:flex-end;justify-content:center}
+  .mask.open{display:flex}
+  .sheet{background:var(--panel);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:16px 16px 0 0;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+  @media(min-width:700px){.mask{align-items:center}.sheet{border-radius:14px}}
+  .sheet h2{margin:0 0 4px;font-size:19px}
+  .sheet .sub{font-size:13px;color:var(--ink2);margin-bottom:12px}
+  .fld{margin-bottom:12px}
+  .fld label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+  .fld input[type="text"],.fld input[type="tel"],.fld input[type="time"],.fld input[type="date"],.fld select,.fld textarea{
+    width:100%;min-height:42px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);padding:8px 10px;font-size:15px}
+  .fld textarea{min-height:74px;resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stchips{display:flex;flex-wrap:wrap;gap:6px}
+  .stchip{min-height:38px;padding:6px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);font-size:14px}
+  .stchip.on{font-weight:700;box-shadow:inset 0 0 0 1.5px currentColor}
+  .stchip[data-s="待命"]{color:var(--amber-ink)} .stchip[data-s="待命"].on{background:var(--amber-bg)}
+  .stchip[data-s="已通知"]{color:var(--violet-ink)} .stchip[data-s="已通知"].on{background:var(--violet-bg)}
+  .stchip[data-s="已出发"]{color:var(--teal-ink)} .stchip[data-s="已出发"].on{background:var(--teal-bg)}
+  .stchip[data-s="已就位"]{color:var(--green-ink)} .stchip[data-s="已就位"].on{background:var(--green-bg)}
+  .stchip[data-s="工作中"]{color:var(--blue-ink)} .stchip[data-s="工作中"].on{background:var(--blue-bg)}
+  .tplrow{display:flex;flex-wrap:wrap;gap:6px}
+  .tpl{min-height:38px;padding:6px 12px;border-radius:8px;border:1px dashed var(--line2);background:transparent;font-size:13.5px;color:var(--ink2)}
+  .tpl:active{background:var(--gray-bg)}
+  .sheetops{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .sheetops .grow{flex:1}
+  .bigbtn{min-height:46px;padding:10px 18px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);font-size:15px;font-weight:600}
+  .bigbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .bigbtn.danger{color:var(--red);border-color:var(--red)}
+  .preview{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:13.5px;margin-bottom:12px;display:none}
+  .preview.show{display:block}
+  .preview div{margin:2px 0}
+  .preview b{color:var(--ink2);font-weight:600;margin-right:4px}
+  .drvrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+  .drvrow:first-of-type{border-top:none}
+  .drvrow .info{flex:1;min-width:0}
+  .drvrow .info .n{font-weight:700}
+  .drvrow .info .m{font-size:12.5px;color:var(--ink2)}
+  .drvrow button{min-height:36px;padding:4px 11px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);font-size:13px}
+  /* ---------- 批量粘贴预览 ---------- */
+  .bitem{border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:8px;background:var(--panel2)}
+  .bitem.bad{border:1.5px solid var(--red);background:var(--red-bg)}
+  .bitem.off{opacity:.55}
+  .bitem .brow1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .bitem .btm{font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px}
+  .bitem select{min-height:36px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);padding:4px 6px;font-size:13.5px;max-width:48%}
+  .bitem .bct{font-size:13.5px;margin-top:5px;word-break:break-word;line-height:1.5}
+  .bitem .bnote{font-size:12px;font-weight:700;color:var(--red);margin-top:4px}
+  .bitem .bskip{margin-left:auto;min-height:34px;padding:4px 11px;border-radius:7px;border:1px solid var(--line2);background:var(--panel);font-size:13px}
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:120;opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .foot{margin-top:14px;font-size:12.5px;color:var(--ink3);text-align:center}
+  @media(max-width:640px){
+    .wrap{padding:10px 8px 32px}
+    .driver{flex-basis:136px;width:136px;padding:9px 9px}
+    .driver .nm{font-size:15px}
+    .driver .meta{font-size:11.5px}
+    .memo{width:216px}
+    .howto{font-size:12.5px}
+    .badge{white-space:normal;line-height:1.35}
+    .driver .nm{gap:5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="howto">
+    <b>怎么用：</b>你只管记事 —— 点 <b>＋ 新增备忘</b>、<b>粘贴派车单</b> 或 <b>粘贴司机汇报</b>，给司机记下一条，选好状态标签即可。
+    每位司机的<b>当前状态</b>由他最新一条未结束的备忘自动算出，显示在名字旁并带记录时间。
+    <span class="dot" style="background:var(--amber)"></span>待命
+    <span class="dot" style="background:var(--violet)"></span>已通知
+    <span class="dot" style="background:var(--blue)"></span>工作中
+    <span class="dot" style="background:var(--green)"></span>已就位
+    <span class="dot" style="background:#9a958a"></span>空闲；已结束的备忘变暗留底，不删除。点司机行里的「＋记一条」最快。
+    <br><b>批量粘贴格式示例：</b>点工具栏「批量粘贴」，一行一条、字段用 | 分隔 —— <b>汪岳愉 | 07:36 | 已就位 | 酒店就位 | 珠海华枫酒店</b>（顺序：司机姓名 | 时间 | 状态 | 内容 | 地点，地点可省略；时间只写 HH:MM 默认记在当前查看的那一天，也可写完整的 YYYY-MM-DD HH:MM）。
+  </div>
+
+  <div class="toolbar">
+    <div class="rowline">
+      <div class="datetabs">
+        <button class="chipbtn" id="btnToday">今天</button>
+        <button class="chipbtn" id="btnTomorrow">明天</button>
+        <input type="date" id="datePick" aria-label="选择日期" />
+        <span class="summary" id="dateLabel"></span>
+      </div>
+      <div class="spacer"></div>
+      <button class="actbtn primary" id="btnAdd">＋ 新增备忘</button>
+      <button class="actbtn" id="btnPasteOrder">粘贴派车单</button>
+      <button class="actbtn" id="btnPasteReport">粘贴司机汇报</button>
+      <button class="actbtn" id="btnBatch">批量粘贴</button>
+      <button class="actbtn" id="btnMorning">载入今早群记录</button>
+    </div>
+    <div class="rowline">
+      <div class="filters" id="filters">
+        <button class="fbtn on" data-f="all">全部<span class="n" id="cAll">0</span></button>
+        <button class="fbtn" data-f="standby">待命中<span class="n" id="cStandby">0</span></button>
+        <button class="fbtn" data-f="pending">有单待执行<span class="n" id="cPending">0</span></button>
+        <button class="fbtn" data-f="working">工作中<span class="n" id="cWorking">0</span></button>
+        <button class="fbtn" data-f="free">空闲没安排<span class="n" id="cFree">0</span></button>
+      </div>
+      <label class="switch"><input type="checkbox" id="onlyAvail" /> 只看现在能派的人</label>
+      <div class="spacer"></div>
+      <button class="actbtn" id="btnDrivers">司机管理</button>
+      <button class="actbtn" id="btnExport">导出备份</button>
+      <button class="actbtn" id="btnImport">导入备份</button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden />
+    </div>
+    <div class="rowline"><span class="summary" id="sumLine"></span></div>
+  </div>
+
+  <div class="boardwrap"><div class="board" id="board"></div></div>
+  <div class="foot">数据保存在这台设备的浏览器里（本地存储），换设备请用「导出备份 / 导入备份」搬运。</div>
+</div>
+
+<!-- 新增 / 编辑备忘 -->
+<div class="mask" id="maskMemo">
+  <div class="sheet">
+    <h2 id="memoTitle">新增备忘</h2>
+    <div class="sub">保存后自动盖上当前记录时间；司机的当前状态会跟着这条备忘更新。</div>
+    <div class="fld">
+      <label for="mDriverSearch">司机（可搜索姓名 / 车牌 / 车型）</label>
+      <input type="text" id="mDriverSearch" placeholder="输入关键字筛选下面的名单" />
+      <select id="mDriver" size="1" style="margin-top:6px"></select>
+    </div>
+    <div class="fld">
+      <label>快捷汇报模板（点一下自动填好内容和状态）</label>
+      <div class="tplrow" id="tplRow">
+        <button class="tpl" data-tpl="arrived">已到达</button>
+        <button class="tpl" data-tpl="picked">已接到客人</button>
+        <button class="tpl" data-tpl="delivered">已送达</button>
+        <button class="tpl" data-tpl="traffic">堵车</button>
+        <button class="tpl" data-tpl="waiting">原地等待</button>
+      </div>
+    </div>
+    <div class="fld">
+      <label for="mContent">备忘内容</label>
+      <textarea id="mContent" placeholder="例如：15:00 到珠海机场接王总一行3人，送香洲酒店"></textarea>
+    </div>
+    <div class="fld">
+      <label>状态标签</label>
+      <div class="stchips" id="mStatus"></div>
+    </div>
+    <div class="grid2">
+      <div class="fld"><label for="mTime">关联时间（开始）</label><input type="time" id="mTime" /></div>
+      <div class="fld"><label for="mEndTime">结束时间（可选）</label><input type="time" id="mEndTime" /></div>
+    </div>
+    <div class="grid2">
+      <div class="fld"><label for="mLoc">地点（可选）</label><input type="text" id="mLoc" placeholder="如：XX酒店大堂" /></div>
+      <div class="fld"><label for="mDate">记在哪一天</label><input type="date" id="mDate" /></div>
+    </div>
+    <div class="sheetops">
+      <button class="bigbtn grow primary" id="mSave">保存备忘</button>
+      <button class="bigbtn" id="mCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 粘贴派车单 -->
+<div class="mask" id="maskOrder">
+  <div class="sheet">
+    <h2>粘贴派车单</h2>
+    <div class="sub">把收到的派车单文字粘进来，自动识别日期、用车人、联系人、行程、车牌、司机和时间，确认后生成一条「已通知」备忘。不认识的司机自动建档。</div>
+    <div class="fld"><label for="oText">派车单文字</label>
+      <textarea id="oText" style="min-height:130px" placeholder="粘贴派车单全文…"></textarea></div>
+    <button class="bigbtn" id="oParse" style="width:100%">识别</button>
+    <div class="preview" id="oPreview" style="margin-top:12px"></div>
+    <div id="oForm" style="display:none">
+      <div class="grid2">
+        <div class="fld"><label for="oDriverName">司机姓名</label><input type="text" id="oDriverName" /></div>
+        <div class="fld"><label for="oPlate">车牌</label><input type="text" id="oPlate" /></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label for="oDate">日期</label><input type="date" id="oDate" /></div>
+        <div class="fld"><label for="oCar">车型</label><input type="text" id="oCar" /></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label for="oTime">开始时间</label><input type="time" id="oTime" /></div>
+        <div class="fld"><label for="oEndTime">结束时间</label><input type="time" id="oEndTime" /></div>
+      </div>
+      <div class="fld"><label for="oContent">备忘内容（可改）</label><textarea id="oContent"></textarea></div>
+    </div>
+    <div class="sheetops">
+      <button class="bigbtn grow primary" id="oSave">确认生成「已通知」备忘</button>
+      <button class="bigbtn" data-close="maskOrder">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 粘贴司机汇报 -->
+<div class="mask" id="maskReport">
+  <div class="sheet">
+    <h2>粘贴司机汇报</h2>
+    <div class="sub">把司机在微信里发的汇报文字粘进来，自动认司机和状态（已就位 / 已到达 / 已接到 / 已送达 / 堵车 / 待命 / 等待…），识别结果都能改，确认后生成一条带当前时间的备忘。</div>
+    <div class="fld"><label for="rText">汇报文字</label>
+      <textarea id="rText" style="min-height:110px" placeholder="例如：张洪杰：已到达珠海机场，正在等客人"></textarea></div>
+    <button class="bigbtn" id="rParse" style="width:100%">识别</button>
+    <div id="rForm" style="display:none;margin-top:12px">
+      <div class="fld"><label for="rDriver">司机</label><select id="rDriver"></select></div>
+      <div class="fld"><label>状态标签</label><div class="stchips" id="rStatus"></div></div>
+      <div class="grid2">
+        <div class="fld"><label for="rLoc">地点（可选）</label><input type="text" id="rLoc" /></div>
+        <div class="fld"><label for="rTime">关联时间（可选）</label><input type="time" id="rTime" /></div>
+      </div>
+      <div class="fld"><label for="rContent">备忘内容（可改）</label><textarea id="rContent"></textarea></div>
+    </div>
+    <div class="sheetops">
+      <button class="bigbtn grow primary" id="rSave">确认生成备忘</button>
+      <button class="bigbtn" data-close="maskReport">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 批量粘贴 -->
+<div class="mask" id="maskBatch">
+  <div class="sheet">
+    <h2>批量粘贴导入</h2>
+    <div class="sub">一行一条，字段用 | 分隔，顺序固定：司机姓名 | 时间 | 状态 | 内容 | 地点（地点可省略）。时间写 HH:MM 默认记在当前查看的那一天，也可写完整的 YYYY-MM-DD HH:MM。把微信群截图发给阿猫，它会提炼成这个格式的文字，整段复制粘贴进来即可。解析后先出预览，逐行核对司机和状态，确认后一次性导入；与已有备忘重复的行（同司机＋同时间＋同内容）会自动跳过。</div>
+    <div class="fld"><label for="bText">整段文字（一行一条）</label>
+      <textarea id="bText" style="min-height:130px" placeholder="汪岳愉 | 07:36 | 已就位 | 酒店就位 | 珠海华枫酒店&#10;陈荣标 | 08:28 | 待命 | 酒店待命"></textarea></div>
+    <button class="bigbtn" id="bParse" style="width:100%">解析预览</button>
+    <div class="summary" id="bSummary" style="margin-top:10px"></div>
+    <div id="bList" style="margin-top:8px"></div>
+    <div class="sheetops">
+      <button class="bigbtn grow primary" id="bSave">确认导入</button>
+      <button class="bigbtn" data-close="maskBatch">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 司机管理 -->
+<div class="mask" id="maskDrivers">
+  <div class="sheet">
+    <h2>司机管理</h2>
+    <div class="sub">名单内置 22 人，可增删改。删除司机不会删掉他的历史备忘，但该行将不再显示。</div>
+    <div id="drvList"></div>
+    <div class="fld" style="margin-top:14px"><label>新增 / 编辑司机</label>
+      <div class="grid2">
+        <input type="text" id="dName" placeholder="姓名" />
+        <input type="text" id="dPlate" placeholder="车牌" />
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <input type="text" id="dCar" placeholder="车型，如 别克653T·7座" />
+        <input type="tel" id="dPhone" placeholder="电话" />
+      </div>
+    </div>
+    <div class="sheetops">
+      <button class="bigbtn grow primary" id="dSave">保存司机</button>
+      <button class="bigbtn" id="dClear">清空表单</button>
+      <button class="bigbtn" data-close="maskDrivers">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 页内确认框（替代系统 confirm，沙盒内可用） -->
+<div class="mask" id="maskConfirm" style="z-index:110">
+  <div class="sheet" style="max-width:440px">
+    <h2 style="font-size:17px">请确认</h2>
+    <div class="sub" id="cfMsg" style="font-size:14.5px;color:var(--ink)"></div>
+    <div class="sheetops">
+      <button class="bigbtn grow danger" id="cfYes">确定</button>
+      <button class="bigbtn grow" id="cfNo">取消</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 数据 ================= */
+var LS_KEY = "memo_board_v1";
+var STATUSES = ["待命","已通知","已出发","已就位","工作中","已完成","其他备注"];
+var SEED_DRIVERS = [
+  ["张洪杰","粤C53V75","别克653T·7座","15652335375"],["汪岳愉","粤A6TD96","别克653T·7座","13824487110"],
+  ["陈荣标","粤A1QP70","别克653T·7座","13560437224"],["周永健","粤AU84B3","别克653T·7座","18675942288"],
+  ["杨凯旗","粤A09UV6","别克653T·7座","13632446546"],["苏振","粤A68PF0","别克653T·7座","13600086096"],
+  ["杨少波","粤A651QC","别克653T·7座","13822250816"],["黄杰辉","粤AV28X1","别克653T·7座","15014227700"],
+  ["廖厚明","粤AY550U","别克653T·7座","13602269189"],["冯健","粤A96VF5","别克653T·7座","17728080886"],
+  ["麦炽辉","粤AV88H7","别克653T·7座","18202077484"],
+  ["梁定勇","粤TK372W","凯美瑞·5座","13450946174"],["刘文超","粤TX799Q","凯美瑞·5座","13703039083"],
+  ["李文博","粤C3579A","凯美瑞·5座","15813188607"],
+  ["张爱明","粤BDX606","丰田考斯特·18座","13682576459"],["韩杰","粤BEH567","丰田考斯特·18座","18719286590"],
+  ["李建洪","粤BEJ918","丰田考斯特·18座","15994788255"],["卢再武","粤BKF288","丰田考斯特·18座","13728925548"],
+  ["钟妙文","粤BLJ266","丰田考斯特·18座","13360999348"],
+  ["王洪雨","粤A6081R","海狮·9座","18819807578"],["李凌霄","粤A3G9C0","海狮·9座","18667197278"],
+  ["陈盛志","粤A63K9Q","海狮·9座","13826022001"]
+];
+function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function seedState(){
+  return { drivers: SEED_DRIVERS.map(function(d,i){ return {id:"drv"+(i+1), name:d[0], plate:d[1], car:d[2], phone:d[3]}; }), memos: [] };
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return seedState();
+    var s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.drivers) || !Array.isArray(s.memos)) return seedState();
+    return s;
+  }catch(e){ return seedState(); }
+}
+var state = load();
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+var _cfCb = null;
+function askConfirm(msg, cb){
+  document.getElementById("cfMsg").textContent = msg;
+  _cfCb = cb;
+  document.getElementById("maskConfirm").classList.add("open");
+}
+document.getElementById("cfYes").onclick = function(){
+  document.getElementById("maskConfirm").classList.remove("open");
+  if(_cfCb){ var cb=_cfCb; _cfCb=null; cb(); }
+};
+document.getElementById("cfNo").onclick = function(){
+  document.getElementById("maskConfirm").classList.remove("open");
+  _cfCb = null;
+};
+
+/* ================= 工具 ================= */
+function pad(n){ return (n<10?"0":"")+n; }
+function dstr(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function todayStr(){ return dstr(new Date()); }
+function hm(ts){ var d=new Date(ts); return pad(d.getHours())+":"+pad(d.getMinutes()); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove("show"); },2200);
+}
+var selDate = todayStr();
+var filter = "all";
+var onlyAvail = false;
+
+function statusClass(s){
+  return {"待命":"standby","已通知":"notified","工作中":"working","已出发":"departed","已就位":"arrived","已完成":"done","其他备注":"note"}[s] || "note";
+}
+function statusShort(s){ return s; }
+
+/* 当天某司机的备忘，按关联时间→记录时间排序 */
+function dayMemos(driverId, date){
+  return state.memos.filter(function(m){ return m.driverId===driverId && m.date===date; })
+    .sort(function(a,b){
+      var ta = a.time || "99:99", tb = b.time || "99:99";
+      if(ta!==tb) return ta<tb?-1:1;
+      return a.createdAt-b.createdAt;
+    });
+}
+function activeMemos(driverId, date){
+  return dayMemos(driverId, date).filter(function(m){ return !m.ended; });
+}
+/* 当前状态 = 最新一条未结束备忘（按记录时间）的状态标签 */
+function currentOf(driverId, date){
+  var act = activeMemos(driverId, date);
+  if(!act.length) return null;
+  var latest = act.slice().sort(function(a,b){ return b.createdAt-a.createdAt; })[0];
+  return latest;
+}
+function hasPending(driverId, date){
+  return activeMemos(driverId, date).some(function(m){ return m.status==="已通知"; });
+}
+function isWorkingCur(cur){
+  return cur && (cur.status==="工作中" || cur.status==="已出发" || cur.status==="已就位");
+}
+function waitText(m, date){
+  var start;
+  if(m.time){ start = new Date(date+"T"+m.time+":00").getTime(); }
+  else start = m.createdAt;
+  var end = m.ended && m.endedAt ? m.endedAt : Date.now();
+  var mins = Math.max(0, Math.round((end-start)/60000));
+  if(mins<60) return mins+"分钟";
+  return Math.floor(mins/60)+"小时"+(mins%60? (mins%60)+"分":"");
+}
+function toMin(t){ if(!t) return null; var p=t.split(":"); return (+p[0])*60+(+p[1]); }
+function conflictsFor(driverId, date){
+  var list = dayMemos(driverId, date).filter(function(m){ return m.time && m.status!=="待命" && m.status!=="其他备注"; });
+  var bad = {};
+  for(var i=0;i<list.length;i++) for(var j=i+1;j<list.length;j++){
+    var a=list[i], b=list[j];
+    var as=toMin(a.time), ae=toMin(a.endTime); if(ae===null) ae=as+60;
+    var bs=toMin(b.time), be=toMin(b.endTime); if(be===null) be=bs+60;
+    if(as<be && bs<ae){ bad[a.id]=true; bad[b.id]=true; }
+  }
+  return bad;
+}
+
+/* ================= 渲染 ================= */
+var boardEl = document.getElementById("board");
+function badgeHTML(cur){
+  if(!cur) return '<span class="badge st-free">空闲</span>';
+  return '<span class="badge st-'+statusClass(cur.status)+'">'+esc(cur.status)+
+    ' <small>· 记录于 '+hm(cur.createdAt)+'</small></span>';
+}
+function memoHTML(m, bad){
+  var cls = (m.ended ? "memo ended" : "memo live s-"+statusClass(m.status)) + (m.alert ? " alert" : "");
+  var timeTxt = m.time ? esc(m.time)+(m.endTime? "–"+esc(m.endTime):"") : "时间未定";
+  var h = '<div class="'+cls+'" data-mid="'+m.id+'">';
+  h += '<div class="top"><span class="tm">'+timeTxt+'</span>'+
+       '<span class="badge st-'+statusClass(m.status)+'">'+esc(m.status)+'</span>'+
+       '<span class="rec">记于 '+hm(m.createdAt)+'</span></div>';
+  if(bad[m.id]) h += '<div><span class="conflict">⚠ 时间可能冲突</span></div>';
+  if(m.alert) h += '<div><span class="conflict">⚠ 异常汇报 · 需留意</span></div>';
+  h += '<div class="ct">'+esc(m.content)+'</div>';
+  if(m.location) h += '<div class="loc">📍 '+esc(m.location)+'</div>';
+  if(m.status==="待命"){
+    if(m.ended && m.endedAt) h += '<div class="endednote">待命 '+(m.time?esc(m.time):hm(m.createdAt))+" – "+hm(m.endedAt)+' · 共 '+waitText(m, selDate)+'</div>';
+    else h += '<div class="endednote">已等待 '+waitText(m, selDate)+'</div>';
+  }
+  if(m.ended && m.status!=="待命") h += '<div class="endednote">已结束 · '+ (m.endedAt? hm(m.endedAt):"") +'</div>';
+  h += '<div class="ops">';
+  h += '<button data-op="edit">编辑</button>';
+  if(!m.ended) h += '<button data-op="depart">已出发</button><button data-op="end">结束/完成</button>';
+  h += '<button data-op="del">删除</button>';
+  h += '</div></div>';
+  return h;
+}
+function render(){
+  /* 日期按钮态 */
+  document.getElementById("btnToday").classList.toggle("on", selDate===todayStr());
+  var tm = new Date(); tm.setDate(tm.getDate()+1);
+  document.getElementById("btnTomorrow").classList.toggle("on", selDate===dstr(tm));
+  document.getElementById("datePick").value = selDate;
+  var dl = document.getElementById("dateLabel");
+  var dd = new Date(selDate+"T12:00:00");
+  dl.textContent = selDate + "（周" + "日一二三四五六"[dd.getDay()] + "）" + (selDate===todayStr()?" · 今天":"");
+
+  /* 计数 */
+  var cS=0,cP=0,cW=0,cF=0;
+  state.drivers.forEach(function(d){
+    var cur = currentOf(d.id, selDate);
+    if(cur && cur.status==="待命") cS++;
+    if(hasPending(d.id, selDate)) cP++;
+    if(isWorkingCur(cur)) cW++;
+    if(!cur) cF++;
+  });
+  document.getElementById("cAll").textContent = state.drivers.length;
+  document.getElementById("cStandby").textContent = cS;
+  document.getElementById("cPending").textContent = cP;
+  document.getElementById("cWorking").textContent = cW;
+  document.getElementById("cFree").textContent = cF;
+  document.getElementById("sumLine").innerHTML =
+    "这一天：<b>待命 "+cS+" 人</b> · <b>有单待执行 "+cP+" 人</b>（与待命分开算） · <b>工作中 "+cW+" 人</b> · <b>空闲 "+cF+" 人</b>";
+
+  var html = "", shown = 0;
+  state.drivers.forEach(function(d){
+    var cur = currentOf(d.id, selDate);
+    var pend = hasPending(d.id, selDate);
+    var cat = { standby: !!(cur&&cur.status==="待命"), pending: pend, working: isWorkingCur(cur), free: !cur };
+    var vis = true;
+    if(filter!=="all" && !cat[filter]) vis = false;
+    if(onlyAvail && !(cat.free || cat.standby)) vis = false;
+    if(!vis) return;
+    shown++;
+    var memos = dayMemos(d.id, selDate);
+    var bad = conflictsFor(d.id, selDate);
+    html += '<div class="brow"><div class="driver">';
+    html += '<div class="nm">'+esc(d.name)+' '+badgeHTML(cur)+'</div>';
+    html += '<div class="meta">'+esc(d.car)+' · '+esc(d.plate)+'<br><a href="tel:'+esc(d.phone)+'">☎ '+esc(d.phone)+'</a></div>';
+    if(cur && cur.status==="待命"){
+      html += '<div class="waitinfo">待命'+(cur.location? " @ "+esc(cur.location):"")+' · 已等 '+waitText(cur, selDate)+'</div>';
+    }
+    if(pend && !(cur && cur.status==="已通知")){
+      var pm = activeMemos(d.id, selDate).filter(function(m){return m.status==="已通知";})[0];
+      html += '<div class="meta" style="color:var(--violet-ink);font-weight:600">另有单待执行'+(pm&&pm.time? " · "+esc(pm.time):"")+'</div>';
+    }
+    html += '<button class="addmini" data-add="'+d.id+'">＋ 记一条</button>';
+    html += '</div><div class="track">';
+    if(!memos.length) html += '<div class="empty">这一天还没有备忘</div>';
+    memos.forEach(function(m){ html += memoHTML(m, bad); });
+    html += '</div></div>';
+  });
+  if(!shown) html = '<div class="noresult">当前筛选下没有司机。换个筛选，或关掉「只看现在能派的人」看看。</div>';
+  boardEl.innerHTML = html;
+}
+
+/* ================= 备忘弹窗 ================= */
+var editId = null, mStatusVal = "已通知", rStatusVal = "已就位";
+function buildStatusChips(containerId, current, cb){
+  var c = document.getElementById(containerId); c.innerHTML = "";
+  STATUSES.forEach(function(s){
+    var b = document.createElement("button");
+    b.className = "stchip" + (s===current ? " on":"");
+    b.dataset.s = s; b.textContent = s; b.type = "button";
+    b.onclick = function(){ cb(s); buildStatusChips(containerId, s, cb); };
+    c.appendChild(b);
+  });
+}
+function fillDriverSelect(sel, keyword){
+  var kw = (keyword||"").trim();
+  var cur = sel.value;
+  sel.innerHTML = "";
+  state.drivers.forEach(function(d){
+    if(kw && (d.name+d.plate+d.car+d.phone).indexOf(kw)===-1) return;
+    var o = document.createElement("option");
+    o.value = d.id; o.textContent = d.name + " · " + d.car + " · " + d.plate;
+    sel.appendChild(o);
+  });
+  if(cur && sel.querySelector('option[value="'+cur+'"]')) sel.value = cur;
+}
+function openMemo(driverId, memo){
+  editId = memo ? memo.id : null;
+  document.getElementById("memoTitle").textContent = memo ? "编辑备忘" : "新增备忘";
+  var sel = document.getElementById("mDriver");
+  document.getElementById("mDriverSearch").value = "";
+  fillDriverSelect(sel, "");
+  if(driverId) sel.value = driverId;
+  if(memo) sel.value = memo.driverId;
+  document.getElementById("mContent").value = memo ? memo.content : "";
+  document.getElementById("mTime").value = memo ? (memo.time||"") : "";
+  document.getElementById("mEndTime").value = memo ? (memo.endTime||"") : "";
+  document.getElementById("mLoc").value = memo ? (memo.location||"") : "";
+  document.getElementById("mDate").value = memo ? memo.date : selDate;
+  mStatusVal = memo ? memo.status : "已通知";
+  buildStatusChips("mStatus", mStatusVal, function(s){ mStatusVal = s; });
+  document.getElementById("maskMemo").classList.add("open");
+}
+function closeMask(id){ document.getElementById(id).classList.remove("open"); }
+
+/* 待命自动结束：某条任务备忘点「已出发」时触发 */
+function autoEndStandby(driverId, date, exceptId){
+  state.memos.forEach(function(m){
+    if(m.driverId===driverId && m.date===date && m.status==="待命" && !m.ended && m.id!==exceptId){
+      m.ended = true; m.endedAt = Date.now();
+    }
+  });
+}
+document.getElementById("mSave").onclick = function(){
+  var sel = document.getElementById("mDriver");
+  if(!sel.value){ toast("先选一位司机"); return; }
+  var content = document.getElementById("mContent").value.trim();
+  if(!content){ toast("内容还没写"); return; }
+  var date = document.getElementById("mDate").value || selDate;
+  if(editId){
+    var m = state.memos.find(function(x){ return x.id===editId; });
+    if(m){
+      m.driverId = sel.value; m.content = content; m.status = mStatusVal;
+      m.time = document.getElementById("mTime").value || null;
+      m.endTime = document.getElementById("mEndTime").value || null;
+      m.location = document.getElementById("mLoc").value.trim();
+      m.date = date;
+      if(mStatusVal==="已出发") autoEndStandby(m.driverId, m.date, m.id);
+    }
+    toast("已更新");
+  }else{
+    var nm = { id: uid(), driverId: sel.value, date: date, content: content, status: mStatusVal,
+      time: document.getElementById("mTime").value || null,
+      endTime: document.getElementById("mEndTime").value || null,
+      location: document.getElementById("mLoc").value.trim(),
+      createdAt: Date.now(), ended: mStatusVal==="已完成", endedAt: mStatusVal==="已完成" ? Date.now() : null };
+    state.memos.push(nm);
+    if(mStatusVal==="已出发") autoEndStandby(nm.driverId, nm.date, nm.id);
+    toast("已记下");
+  }
+  save(); closeMask("maskMemo"); render();
+};
+document.getElementById("mCancel").onclick = function(){ closeMask("maskMemo"); };
+document.getElementById("mDriverSearch").addEventListener("input", function(){
+  fillDriverSelect(document.getElementById("mDriver"), this.value);
+});
+var TPLS = {
+  arrived:  { content:"已到达", status:"已就位" },
+  picked:   { content:"已接到客人", status:"工作中" },
+  delivered:{ content:"已送达客人", status:"已完成" },
+  traffic:  { content:"堵车，行程延误", status:"工作中" },
+  waiting:  { content:"原地等待客人", status:"已就位" }
+};
+document.getElementById("tplRow").addEventListener("click", function(e){
+  var b = e.target.closest("[data-tpl]"); if(!b) return;
+  var t = TPLS[b.dataset.tpl]; if(!t) return;
+  var c = document.getElementById("mContent");
+  c.value = c.value.trim() ? c.value.trim() + "；" + t.content : t.content;
+  mStatusVal = t.status;
+  buildStatusChips("mStatus", mStatusVal, function(s){ mStatusVal = s; });
+  var now = new Date();
+  if(!document.getElementById("mTime").value) document.getElementById("mTime").value = pad(now.getHours())+":"+pad(now.getMinutes());
+});
+
+/* ================= 看板操作 ================= */
+boardEl.addEventListener("click", function(e){
+  var add = e.target.closest("[data-add]");
+  if(add){ openMemo(add.dataset.add, null); return; }
+  var btn = e.target.closest("[data-op]"); if(!btn) return;
+  var card = btn.closest("[data-mid]"); if(!card) return;
+  var m = state.memos.find(function(x){ return x.id===card.dataset.mid; }); if(!m) return;
+  var op = btn.dataset.op;
+  if(op==="edit"){ openMemo(m.driverId, m); }
+  else if(op==="end"){ m.ended = true; m.endedAt = Date.now(); if(m.status!=="待命" && m.status!=="其他备注") m.status = "已完成"; save(); render(); toast("已结束，留底在行里"); }
+  else if(op==="depart"){
+    m.status = "已出发"; m.ended = false; m.endedAt = null;
+    autoEndStandby(m.driverId, m.date, m.id);
+    save(); render(); toast("已标为已出发，待命备忘已自动结束留底");
+  }
+  else if(op==="del"){
+    askConfirm("删除这条备忘？删了就找不回来了。", function(){
+      state.memos = state.memos.filter(function(x){ return x.id!==m.id; });
+      save(); render(); toast("已删除");
+    });
+  }
+});
+
+/* ================= 顶部控件 ================= */
+document.getElementById("btnAdd").onclick = function(){ openMemo(null, null); };
+document.getElementById("btnToday").onclick = function(){ selDate = todayStr(); render(); };
+document.getElementById("btnTomorrow").onclick = function(){ var d=new Date(); d.setDate(d.getDate()+1); selDate=dstr(d); render(); };
+document.getElementById("datePick").onchange = function(){ if(this.value){ selDate = this.value; render(); } };
+document.getElementById("filters").addEventListener("click", function(e){
+  var b = e.target.closest("[data-f]"); if(!b) return;
+  filter = b.dataset.f;
+  this.querySelectorAll(".fbtn").forEach(function(x){ x.classList.toggle("on", x===b); });
+  render();
+});
+document.getElementById("onlyAvail").onchange = function(){ onlyAvail = this.checked; render(); };
+document.querySelectorAll("[data-close]").forEach(function(b){
+  b.onclick = function(){ closeMask(b.dataset.close); };
+});
+document.querySelectorAll(".mask").forEach(function(mk){
+  mk.addEventListener("click", function(e){ if(e.target===mk) mk.classList.remove("open"); });
+});
+
+/* ================= 粘贴派车单 ================= */
+function grab(text, keys){
+  for(var i=0;i<keys.length;i++){
+    var re = new RegExp(keys[i] + "\\s*[:：]\\s*([^\\n；;，,]+)");
+    var mm = text.match(re);
+    if(mm) return mm[1].trim();
+  }
+  return "";
+}
+function parseDateFromText(text){
+  var mm = text.match(/(\d{4})[-年\/](\d{1,2})[-月\/](\d{1,2})/);
+  if(mm) return mm[1]+"-"+pad(+mm[2])+"-"+pad(+mm[3]);
+  mm = text.match(/(\d{1,2})月(\d{1,2})日/);
+  if(mm){ var y = new Date().getFullYear(); return y+"-"+pad(+mm[1])+"-"+pad(+mm[2]); }
+  return "";
+}
+function parseTimes(text){
+  var range = text.match(/(\d{1,2})[:：](\d{2})\s*[-–—~至到]\s*(\d{1,2})[:：](\d{2})/);
+  if(range) return { start: pad(+range[1])+":"+range[2], end: pad(+range[3])+":"+range[4] };
+  var one = text.match(/(\d{1,2})[:：](\d{2})/);
+  if(one) return { start: pad(+one[1])+":"+one[2], end: "" };
+  var cn = text.match(/(\d{1,2})点(半|\d{1,2}分?)?/);
+  if(cn) return { start: pad(+cn[1])+":"+(cn[2]==="半"?"30":(cn[2]?pad(parseInt(cn[2])):"00")), end:"" };
+  return { start:"", end:"" };
+}
+var orderParsed = null;
+document.getElementById("btnPasteOrder").onclick = function(){
+  document.getElementById("oText").value = "";
+  document.getElementById("oPreview").className = "preview";
+  document.getElementById("oForm").style.display = "none";
+  orderParsed = null;
+  document.getElementById("maskOrder").classList.add("open");
+};
+document.getElementById("oParse").onclick = function(){
+  var text = document.getElementById("oText").value;
+  if(!text.trim()){ toast("先粘贴派车单文字"); return; }
+  var plateM = text.match(/[粤鲁京沪津冀晋蒙辽吉黑苏浙皖闽赣豫鄂湘桂琼渝川贵云藏陕甘青宁新][A-Z][A-Z0-9]{5,6}/);
+  var phoneM = text.match(/1[3-9]\d{9}/g) || [];
+  var driverName = grab(text, ["司机","驾驶员","师傅"]);
+  var drv = null;
+  if(driverName) drv = state.drivers.find(function(d){ return driverName.indexOf(d.name)>-1 || d.name.indexOf(driverName)>-1; });
+  if(!drv && plateM) drv = state.drivers.find(function(d){ return d.plate===plateM[0]; });
+  if(!drv){
+    state.drivers.forEach(function(d){ if(!drv && text.indexOf(d.name)>-1) drv = d; });
+  }
+  var times = parseTimes(grab(text,["工作时间","用车时间","时间"]) || text);
+  var p = {
+    date: parseDateFromText(text) || selDate,
+    user: grab(text, ["用车人","乘车人","客人"]),
+    contact: grab(text, ["联系人"]).split(/电话|手机/)[0].trim(),
+    contactPhone: grab(text, ["联系电话","联系人电话"]) || "",
+    route: grab(text, ["行程","路线","行程安排"]),
+    car: grab(text, ["车型","车辆"]),
+    plate: plateM ? plateM[0] : "",
+    driverName: drv ? drv.name : driverName,
+    driverId: drv ? drv.id : null,
+    phone: grab(text, ["司机电话","电话"]) || (drv ? drv.phone : (phoneM[0]||"")),
+    start: times.start, end: times.end
+  };
+  orderParsed = p;
+  var parts = [];
+  if(p.user) parts.push("用车人："+p.user);
+  if(p.contact) parts.push("联系人："+p.contact+(p.contactPhone? " "+p.contactPhone:""));
+  if(p.route) parts.push("行程："+p.route);
+  if(p.start) parts.push("时间："+p.start+(p.end? "–"+p.end:""));
+  var content = parts.length ? parts.join("；") : text.trim().slice(0,200);
+  document.getElementById("oDriverName").value = p.driverName || "";
+  document.getElementById("oPlate").value = p.plate || "";
+  document.getElementById("oDate").value = p.date;
+  document.getElementById("oCar").value = p.car || (drv? drv.car : "");
+  document.getElementById("oTime").value = p.start || "";
+  document.getElementById("oEndTime").value = p.end || "";
+  document.getElementById("oContent").value = content;
+  var pv = document.getElementById("oPreview");
+  pv.className = "preview show";
+  pv.innerHTML = "<div><b>识别结果</b>"+(p.driverId? "已匹配名单司机":"<span style='color:var(--red);font-weight:700'>名单里没有这位司机，确认后自动建档</span>")+"</div>"+
+    "<div><b>司机</b>"+esc(p.driverName||"（未识别，请在下面填）")+"　<b>车牌</b>"+esc(p.plate||"—")+"</div>"+
+    "<div><b>日期</b>"+esc(p.date)+"　<b>时间</b>"+esc((p.start||"—")+(p.end?"–"+p.end:""))+"</div>"+
+    (p.route? "<div><b>行程</b>"+esc(p.route)+"</div>":"")+
+    (p.user? "<div><b>用车人</b>"+esc(p.user)+"</div>":"");
+  document.getElementById("oForm").style.display = "block";
+};
+document.getElementById("oSave").onclick = function(){
+  if(!orderParsed){ toast("先点「识别」"); return; }
+  var name = document.getElementById("oDriverName").value.trim();
+  if(!name){ toast("司机姓名没识别出来，请手填"); return; }
+  var drv = state.drivers.find(function(d){ return d.name===name; });
+  if(!drv){
+    drv = { id: uid(), name: name,
+      plate: document.getElementById("oPlate").value.trim() || "（待补）",
+      car: document.getElementById("oCar").value.trim() || "（待补车型）",
+      phone: orderParsed.phone || "" };
+    state.drivers.push(drv);
+    toast("新司机已自动建档");
+  }
+  var date = document.getElementById("oDate").value || selDate;
+  state.memos.push({ id: uid(), driverId: drv.id, date: date,
+    content: document.getElementById("oContent").value.trim() || "派车单任务",
+    status: "已通知",
+    time: document.getElementById("oTime").value || null,
+    endTime: document.getElementById("oEndTime").value || null,
+    location: "", createdAt: Date.now(), ended: false, endedAt: null });
+  save(); selDate = date; closeMask("maskOrder"); render();
+  toast("已生成「已通知」备忘，落在 " + name + " 那一行");
+};
+
+/* ================= 粘贴司机汇报 ================= */
+var REPORT_KEYS = [
+  { re: /已送达|送到了|已送到|送达/, status: "已完成", label: "已送达" },
+  { re: /已接到|接到客人|接到人|已上车/, status: "工作中", label: "已接到客人" },
+  { re: /堵车|堵在|塞车/, status: "工作中", label: "堵车" },
+  { re: /已就位|就位/, status: "已就位", label: "已就位" },
+  { re: /已到达|到达|已到|到了/, status: "已就位", label: "已到达" },
+  { re: /已出发|出发了|出车/, status: "已出发", label: "已出发" },
+  { re: /待命/, status: "待命", label: "待命" },
+  { re: /等待|在等|原地等/, status: "已就位", label: "原地等待" },
+  { re: /已完成|完成了|收工|结束/, status: "已完成", label: "已完成" }
+];
+document.getElementById("btnPasteReport").onclick = function(){
+  document.getElementById("rText").value = "";
+  document.getElementById("rForm").style.display = "none";
+  document.getElementById("maskReport").classList.add("open");
+};
+document.getElementById("rParse").onclick = function(){
+  var text = document.getElementById("rText").value;
+  if(!text.trim()){ toast("先粘贴汇报文字"); return; }
+  var drv = null;
+  state.drivers.forEach(function(d){ if(text.indexOf(d.name)>-1) drv = d; });
+  var hit = null;
+  for(var i=0;i<REPORT_KEYS.length;i++){ if(REPORT_KEYS[i].re.test(text)){ hit = REPORT_KEYS[i]; break; } }
+  var sel = document.getElementById("rDriver");
+  sel.innerHTML = "";
+  state.drivers.forEach(function(d){
+    var o = document.createElement("option");
+    o.value = d.id; o.textContent = d.name + " · " + d.car + " · " + d.plate;
+    sel.appendChild(o);
+  });
+  if(drv) sel.value = drv.id;
+  rStatusVal = hit ? hit.status : "其他备注";
+  buildStatusChips("rStatus", rStatusVal, function(s){ rStatusVal = s; });
+  var clean = text.trim();
+  if(drv) clean = clean.replace(drv.name, "").replace(/^[\s:：,，]+/, "");
+  document.getElementById("rContent").value = clean || text.trim();
+  var now = new Date();
+  document.getElementById("rTime").value = pad(now.getHours())+":"+pad(now.getMinutes());
+  document.getElementById("rForm").style.display = "block";
+  if(!drv) toast("没认出司机，请在下面手动选");
+  else if(!hit) toast("认出了司机，但没认出状态，请手动选标签");
+  else toast("识别完成，核对后确认");
+};
+document.getElementById("rSave").onclick = function(){
+  var sel = document.getElementById("rDriver");
+  if(!sel.value){ toast("先选司机"); return; }
+  var content = document.getElementById("rContent").value.trim();
+  if(!content){ toast("内容是空的"); return; }
+  var date = selDate;
+  var nm = { id: uid(), driverId: sel.value, date: date, content: content, status: rStatusVal,
+    time: document.getElementById("rTime").value || null, endTime: null,
+    location: document.getElementById("rLoc").value.trim(),
+    createdAt: Date.now(), ended: rStatusVal==="已完成", endedAt: rStatusVal==="已完成" ? Date.now() : null };
+  state.memos.push(nm);
+  if(rStatusVal==="已出发") autoEndStandby(nm.driverId, nm.date, nm.id);
+  save(); closeMask("maskReport"); render(); toast("汇报已记下");
+};
+
+/* ================= 批量粘贴 ================= */
+var batchRows = [];
+var ALERT_RE = /行程有变|可能有变|等通知|异常/;
+function matchDriverToken(token){
+  var t = (token || "").trim();
+  if(!t) return null;
+  var up = t.toUpperCase().replace(/\s+/g, "");
+  var d = null, i;
+  for(i=0;i<state.drivers.length;i++){ if(state.drivers[i].name === t){ d = state.drivers[i]; break; } }
+  if(d) return d;
+  for(i=0;i<state.drivers.length;i++){ if(t.indexOf(state.drivers[i].name) > -1){ d = state.drivers[i]; break; } }
+  if(d) return d;
+  for(i=0;i<state.drivers.length;i++){
+    var p = (state.drivers[i].plate || "").toUpperCase();
+    if(p && (up.indexOf(p) > -1 || up.indexOf(p.slice(1)) > -1)){ d = state.drivers[i]; break; }
+  }
+  if(d) return d;
+  for(i=0;i<state.drivers.length;i++){ if(state.drivers[i].phone && t.indexOf(state.drivers[i].phone) > -1){ d = state.drivers[i]; break; } }
+  return null;
+}
+function parseBatchLine(line){
+  var parts = line.split(/[|｜]/).map(function(s){ return s.trim(); });
+  var nameTok = parts[0] || "", timeTok = parts[1] || "", statusTok = parts[2] || "",
+      content = parts[3] || "", loc = parts[4] || "";
+  var date = selDate, time = null;
+  var fm = timeTok.match(/(\d{4})-(\d{1,2})-(\d{1,2})[ T]*(\d{1,2}):(\d{2})/);
+  if(fm){ date = fm[1] + "-" + pad(+fm[2]) + "-" + pad(+fm[3]); time = pad(+fm[4]) + ":" + fm[5]; }
+  else{
+    var tm2 = timeTok.match(/(\d{1,2}):(\d{2})/);
+    if(tm2) time = pad(+tm2[1]) + ":" + tm2[2];
+  }
+  var status = null;
+  if(STATUSES.indexOf(statusTok) > -1) status = statusTok;
+  else if(statusTok){
+    for(var i=0;i<STATUSES.length;i++){
+      if(STATUSES[i].indexOf(statusTok) > -1 || statusTok.indexOf(STATUSES[i]) > -1){ status = STATUSES[i]; break; }
+    }
+  }
+  if(!status) status = "其他备注";
+  var drv = matchDriverToken(nameTok);
+  return { driverId: drv ? drv.id : "", nameTok: nameTok, date: date, time: time, status: status,
+    content: content, location: loc, alert: ALERT_RE.test(content), dup: false, skip: false, autoSkip: false };
+}
+function recomputeDup(){
+  batchRows.forEach(function(r, i){
+    var dup = false;
+    if(r.driverId){
+      dup = state.memos.some(function(m){
+        return m.driverId === r.driverId && m.date === r.date && (m.time || null) === r.time && m.content === r.content;
+      });
+      if(!dup){
+        dup = batchRows.some(function(o, j){
+          return j < i && o.driverId === r.driverId && o.date === r.date && o.time === r.time && o.content === r.content;
+        });
+      }
+    }
+    r.dup = dup;
+    if(dup){ r.skip = true; r.autoSkip = true; }
+    else if(r.autoSkip){ r.skip = false; r.autoSkip = false; }
+  });
+}
+function renderBatchPreview(){
+  var c = document.getElementById("bList"); c.innerHTML = "";
+  var dupCount = batchRows.filter(function(r){ return r.dup; }).length;
+  var badCount = batchRows.filter(function(r){ return !r.driverId; }).length;
+  document.getElementById("bSummary").textContent =
+    "共识别 " + batchRows.length + " 行" +
+    (badCount ? "，其中 " + badCount + " 行没匹配到司机（标红，请改选或跳过）" : "") +
+    (dupCount ? "，其中 " + dupCount + " 行与已有备忘重复，将自动跳过" : "") +
+    "。核对无误后点「确认导入」。";
+  batchRows.forEach(function(r, idx){
+    var div = document.createElement("div");
+    div.className = "bitem" + (!r.driverId ? " bad" : "") + (r.skip ? " off" : "");
+    var top = document.createElement("div"); top.className = "brow1";
+    var tm = document.createElement("span"); tm.className = "btm";
+    tm.textContent = (r.date !== selDate ? r.date + " " : "") + (r.time || "时间未定");
+    top.appendChild(tm);
+    var dsel = document.createElement("select");
+    dsel.setAttribute("aria-label", "司机");
+    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "（未匹配，请选择）"; dsel.appendChild(o0);
+    state.drivers.forEach(function(d){
+      var o = document.createElement("option");
+      o.value = d.id; o.textContent = d.name + " · " + d.plate;
+      dsel.appendChild(o);
+    });
+    dsel.value = r.driverId;
+    dsel.onchange = function(){ r.driverId = this.value; recomputeDup(); renderBatchPreview(); };
+    top.appendChild(dsel);
+    var ssel = document.createElement("select");
+    ssel.setAttribute("aria-label", "状态");
+    STATUSES.forEach(function(s){
+      var o = document.createElement("option");
+      o.value = s; o.textContent = s;
+      ssel.appendChild(o);
+    });
+    ssel.value = r.status;
+    ssel.onchange = function(){ r.status = this.value; };
+    top.appendChild(ssel);
+    var sk = document.createElement("button");
+    sk.type = "button"; sk.className = "bskip";
+    sk.textContent = r.skip ? "已跳过 · 恢复" : "跳过";
+    sk.onclick = function(){ r.skip = !r.skip; r.autoSkip = false; renderBatchPreview(); };
+    top.appendChild(sk);
+    div.appendChild(top);
+    var ct = document.createElement("div"); ct.className = "bct";
+    ct.textContent = r.content || "（内容为空）";
+    div.appendChild(ct);
+    if(r.location){
+      var lc = document.createElement("div"); lc.className = "bct"; lc.style.color = "var(--ink2)";
+      lc.textContent = "📍 " + r.location;
+      div.appendChild(lc);
+    }
+    if(!r.driverId){
+      var n1 = document.createElement("div"); n1.className = "bnote";
+      n1.textContent = "没匹配到司机「" + (r.nameTok || "（空）") + "」，请改选司机或跳过这一行";
+      div.appendChild(n1);
+    }
+    if(r.dup){
+      var n2 = document.createElement("div"); n2.className = "bnote";
+      n2.textContent = "与已有备忘重复（同司机＋同时间＋同内容），导入时跳过";
+      div.appendChild(n2);
+    }
+    if(r.alert){
+      var n3 = document.createElement("div"); n3.className = "bnote";
+      n3.textContent = "⚠ 内容含异常词，导入后会带红色异常标记";
+      div.appendChild(n3);
+    }
+    c.appendChild(div);
+  });
+}
+document.getElementById("btnBatch").onclick = function(){
+  document.getElementById("bText").value = "";
+  batchRows = [];
+  document.getElementById("bList").innerHTML = "";
+  document.getElementById("bSummary").textContent = "";
+  document.getElementById("maskBatch").classList.add("open");
+};
+document.getElementById("bParse").onclick = function(){
+  var lines = document.getElementById("bText").value.split(/\n+/)
+    .map(function(s){ return s.trim(); }).filter(function(s){ return s; });
+  if(!lines.length){ toast("先粘贴要导入的文字"); return; }
+  batchRows = lines.map(parseBatchLine);
+  recomputeDup();
+  renderBatchPreview();
+};
+document.getElementById("bSave").onclick = function(){
+  if(!batchRows.length){ toast("先粘贴文字并点「解析预览」"); return; }
+  var added = 0, dupSkip = 0, otherSkip = 0, dates = {};
+  batchRows.forEach(function(r, idx){
+    if(r.dup){ dupSkip++; return; }
+    if(r.skip || !r.driverId){ otherSkip++; return; }
+    var ts = r.time ? new Date(r.date + "T" + r.time + ":00").getTime() : Date.now();
+    if(isNaN(ts)) ts = Date.now();
+    ts += idx; /* 同一批次保持粘贴顺序 */
+    var done = r.status === "已完成";
+    var nm = { id: uid(), driverId: r.driverId, date: r.date,
+      content: r.content || r.status, status: r.status,
+      time: r.time, endTime: null, location: r.location || "",
+      createdAt: ts, ended: done, endedAt: done ? ts : null, alert: !!r.alert };
+    state.memos.push(nm);
+    if(r.status === "已出发") autoEndStandby(nm.driverId, nm.date, nm.id);
+    added++; dates[r.date] = true;
+  });
+  save();
+  var ds = Object.keys(dates);
+  if(added && ds.length === 1) selDate = ds[0];
+  closeMask("maskBatch"); render();
+  if(added) toast("已导入 " + added + " 条" + (dupSkip ? "，跳过重复 " + dupSkip + " 条" : "") + (otherSkip ? "，另跳过 " + otherSkip + " 条" : ""));
+  else toast("没有导入新备忘" + (dupSkip ? "：" + dupSkip + " 条与已有备忘重复" : ""));
+};
+
+/* ================= 载入今早群记录（2026-12-04 上午微信群提炼） ================= */
+var MORNING_DATE = "2026-12-04";
+var MORNING_BATCH = [
+  { key:"am1204-wyy",  name:"汪岳愉", t:"07:36", status:"已就位",   content:"酒店就位（水印照片打卡；调度让他留意航班信息）", loc:"珠海华枫酒店" },
+  { key:"am1204-crb",  name:"陈荣标", t:"08:28", status:"待命",     content:"酒店待命（水印照片打卡）", loc:"" },
+  { key:"am1204-zyj1", name:"周永健", t:"08:05", status:"已就位",   content:"酒店就位（水印照片打卡）", loc:"" },
+  { key:"am1204-zyj2", name:"周永健", t:"09:54", status:"待命",     content:"客人送到展馆，原地待命", loc:"展馆" },
+  { key:"am1204-mch1", name:"麦炽辉", t:"08:53", status:"已就位",   content:"酒店就位", loc:"珠海华枫酒店" },
+  { key:"am1204-mch2", name:"麦炽辉", t:"10:00", status:"已完成",   content:"已取车证（先拿到人证，再去场馆取车证）", loc:"" },
+  { key:"am1204-mch3", name:"麦炽辉", t:"10:00", status:"其他备注", content:"已联系客人赵义平，行程可能有变，等通知", loc:"", alert:true, plus:45 },
+  { key:"am1204-hjh",  name:"黄杰辉", t:"09:03", status:"已就位",   content:"酒店就位（水印照片打卡）", loc:"珠海华枫酒店" },
+  { key:"am1204-lhm1", name:"廖厚明", t:"09:02", status:"已就位",   content:"已就位（水印照片打卡）", loc:"" },
+  { key:"am1204-lhm2", name:"廖厚明", t:"10:23", status:"工作中",   content:"接上客户出发机场", loc:"" }
+];
+document.getElementById("btnMorning").onclick = function(){
+  var added = 0, missing = [];
+  MORNING_BATCH.forEach(function(e){
+    if(state.memos.some(function(m){ return m.key===e.key; })) return; /* 已载入过，按 key 去重 */
+    var drv = state.drivers.find(function(d){ return d.name===e.name; });
+    if(!drv){ if(missing.indexOf(e.name)===-1) missing.push(e.name); return; }
+    var ts = new Date(MORNING_DATE+"T"+e.t+":00").getTime() + (e.plus ? e.plus*1000 : 0);
+    var done = e.status==="已完成";
+    state.memos.push({ id: uid(), key: e.key, driverId: drv.id, date: MORNING_DATE,
+      content: e.content, status: e.status, time: e.t, endTime: null,
+      location: e.loc || "", createdAt: ts, ended: done, endedAt: done ? ts : null,
+      alert: !!e.alert });
+    added++;
+  });
+  save(); selDate = MORNING_DATE; render();
+  if(added) toast("已载入今早群记录：新增 " + added + " 条，已切到 2026-12-04 查看");
+  else if(missing.length) toast("名单里找不到：" + missing.join("、") + "，这几条没载入");
+  else toast("今早群记录已经载入过了，没有重复添加");
+};
+
+/* ================= 司机管理 ================= */
+var editDriverId = null;
+function renderDriverList(){
+  var c = document.getElementById("drvList"); c.innerHTML = "";
+  state.drivers.forEach(function(d){
+    var row = document.createElement("div"); row.className = "drvrow";
+    row.innerHTML = '<div class="info"><div class="n">'+esc(d.name)+'</div><div class="m">'+esc(d.car)+' · '+esc(d.plate)+' · '+esc(d.phone)+'</div></div>';
+    var be = document.createElement("button"); be.textContent = "编辑";
+    be.onclick = function(){
+      editDriverId = d.id;
+      document.getElementById("dName").value = d.name;
+      document.getElementById("dPlate").value = d.plate;
+      document.getElementById("dCar").value = d.car;
+      document.getElementById("dPhone").value = d.phone;
+    };
+    var bd = document.createElement("button"); bd.textContent = "删除"; bd.style.color = "var(--red)";
+    bd.onclick = function(){
+      askConfirm("删除司机 "+d.name+"？他的备忘会保留在数据里，但不再显示。", function(){
+        state.drivers = state.drivers.filter(function(x){ return x.id!==d.id; });
+        save(); renderDriverList(); render();
+      });
+    };
+    row.appendChild(be); row.appendChild(bd);
+    c.appendChild(row);
+  });
+}
+document.getElementById("btnDrivers").onclick = function(){
+  editDriverId = null; renderDriverList();
+  document.getElementById("maskDrivers").classList.add("open");
+};
+document.getElementById("dSave").onclick = function(){
+  var name = document.getElementById("dName").value.trim();
+  if(!name){ toast("姓名不能为空"); return; }
+  var data = { name: name,
+    plate: document.getElementById("dPlate").value.trim(),
+    car: document.getElementById("dCar").value.trim(),
+    phone: document.getElementById("dPhone").value.trim() };
+  if(editDriverId){
+    var d = state.drivers.find(function(x){ return x.id===editDriverId; });
+    if(d){ d.name=data.name; d.plate=data.plate; d.car=data.car; d.phone=data.phone; }
+    toast("司机已更新");
+  }else{
+    state.drivers.push({ id: uid(), name: data.name, plate: data.plate, car: data.car, phone: data.phone });
+    toast("司机已新增");
+  }
+  editDriverId = null;
+  ["dName","dPlate","dCar","dPhone"].forEach(function(id){ document.getElementById(id).value=""; });
+  save(); renderDriverList(); render();
+};
+document.getElementById("dClear").onclick = function(){
+  editDriverId = null;
+  ["dName","dPlate","dCar","dPhone"].forEach(function(id){ document.getElementById(id).value=""; });
+};
+
+/* ================= 导出 / 导入 ================= */
+document.getElementById("btnExport").onclick = function(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "司机调度备忘备份_" + todayStr() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast("备份已导出");
+};
+document.getElementById("btnImport").onclick = function(){ document.getElementById("fileImport").click(); };
+document.getElementById("fileImport").addEventListener("change", function(){
+  var f = this.files[0]; if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var s = JSON.parse(rd.result);
+      if(!s || !Array.isArray(s.drivers) || !Array.isArray(s.memos)) throw new Error("bad");
+      askConfirm("导入会覆盖当前全部数据，确定继续？", function(){
+        state = s; save(); render(); toast("导入完成");
+      });
+    }catch(e){ toast("这个文件不是有效的备份"); }
+  };
+  rd.readAsText(f);
+  this.value = "";
+});
+
+/* 每分钟刷新一次等待时长 */
+setInterval(render, 60000);
+save();
+render();
+</script>
+</body>
+</html>
