@@ -369,7 +369,7 @@
 <div class="mask" id="maskDrivers">
   <div class="sheet">
     <h2>司机管理</h2>
-    <div class="sub">名单内置 22 人，可增删改。删除司机不会删掉他的历史备忘，但该行将不再显示。</div>
+    <div class="sub">名单内置 23 人，可增删改。删除司机不会删掉他的历史备忘，但该行将不再显示。</div>
     <div id="drvList"></div>
     <div class="fld" style="margin-top:14px"><label>新增 / 编辑司机</label>
       <div class="grid2">
@@ -421,18 +421,37 @@ var SEED_DRIVERS = [
   ["李建洪","粤BEJ918","丰田考斯特·18座","15994788255"],["卢再武","粤BKF288","丰田考斯特·18座","13728925548"],
   ["钟妙文","粤BLJ266","丰田考斯特·18座","13360999348"],
   ["王洪雨","粤A6081R","海狮·9座","18819807578"],["李凌霄","粤A3G9C0","海狮·9座","18667197278"],
-  ["陈盛志","粤A63K9Q","海狮·9座","13826022001"]
+  ["陈盛志","粤A63K9Q","海狮·9座","13826022001"],
+  ["易洋","粤AGN9929","别克陆尚·7座","13316103028","备用车（名单末列：张强）"]
 ];
 function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function seedState(){
-  return { drivers: SEED_DRIVERS.map(function(d,i){ return {id:"drv"+(i+1), name:d[0], plate:d[1], car:d[2], phone:d[3]}; }), memos: [] };
+  return { drivers: SEED_DRIVERS.map(function(d,i){ return {id:"drv"+(i+1), name:d[0], plate:d[1], car:d[2], phone:d[3], note:d[4]||""}; }), memos: [] };
 }
+function normPlate(p){ return String(p||"").toUpperCase().replace(/\s+/g,""); }
+function normPhone(p){ return String(p||"").replace(/\D/g,""); }
 function load(){
   try{
     var raw = localStorage.getItem(LS_KEY);
     if(!raw) return seedState();
     var s = JSON.parse(raw);
     if(!s || !Array.isArray(s.drivers) || !Array.isArray(s.memos)) return seedState();
+    /* 加载时合并：默认名单里按电话或车牌在已存名单中找不到的司机，自动补进已存名单（老用户也能看到新增司机） */
+    SEED_DRIVERS.forEach(function(d, i){
+      var seedPhone = normPhone(d[3]), seedPlate = normPlate(d[1]);
+      var found = null;
+      for(var j=0;j<s.drivers.length;j++){
+        var ex = s.drivers[j];
+        if((seedPhone && normPhone(ex.phone)===seedPhone) || (seedPlate && normPlate(ex.plate)===seedPlate)){ found = ex; break; }
+      }
+      if(found){
+        if(d[4] && !found.note) found.note = d[4];
+        return;
+      }
+      var nid = "drv"+(i+1), k = 1;
+      while(s.drivers.some(function(x){ return x.id===nid; })){ nid = "drv"+(i+1)+"_"+(++k); }
+      s.drivers.push({ id: nid, name: d[0], plate: d[1], car: d[2], phone: d[3], note: d[4]||"" });
+    });
     return s;
   }catch(e){ return seedState(); }
 }
@@ -590,7 +609,7 @@ function render(){
     var bad = conflictsFor(d.id, selDate);
     html += '<div class="brow"><div class="driver">';
     html += '<div class="nm">'+esc(d.name)+' '+badgeHTML(cur)+'</div>';
-    html += '<div class="meta">'+esc(d.car)+' · '+esc(d.plate)+'<br><a href="tel:'+esc(d.phone)+'">☎ '+esc(d.phone)+'</a></div>';
+    html += '<div class="meta">'+esc(d.car)+' · '+esc(d.plate)+'<br><a href="tel:'+esc(d.phone)+'">☎ '+esc(d.phone)+'</a>'+(d.note? '<br>'+esc(d.note):'')+'</div>';
     if(cur && cur.status==="待命"){
       html += '<div class="waitinfo">待命'+(cur.location? " @ "+esc(cur.location):"")+' · 已等 '+waitText(cur, selDate)+'</div>';
     }
@@ -1128,7 +1147,7 @@ function renderDriverList(){
   var c = document.getElementById("drvList"); c.innerHTML = "";
   state.drivers.forEach(function(d){
     var row = document.createElement("div"); row.className = "drvrow";
-    row.innerHTML = '<div class="info"><div class="n">'+esc(d.name)+'</div><div class="m">'+esc(d.car)+' · '+esc(d.plate)+' · '+esc(d.phone)+'</div></div>';
+    row.innerHTML = '<div class="info"><div class="n">'+esc(d.name)+'</div><div class="m">'+esc(d.car)+' · '+esc(d.plate)+' · '+esc(d.phone)+(d.note? ' · '+esc(d.note):'')+'</div></div>';
     var be = document.createElement("button"); be.textContent = "编辑";
     be.onclick = function(){
       editDriverId = d.id;
