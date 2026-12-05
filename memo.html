@@ -61,6 +61,7 @@
   .chipbtn{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);
     background:var(--panel);font-size:14px}
   .chipbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+  .chipbtn:disabled{opacity:.38;cursor:not-allowed}
   input[type="date"]{min-height:38px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);padding:4px 10px}
   .spacer{flex:1}
   .actbtn{min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);font-size:14.5px;font-weight:600}
@@ -204,7 +205,8 @@
 
   <div class="howto">
     <b>怎么用：</b>你只管记事 —— 点 <b>＋ 新增备忘</b>、<b>粘贴派车单</b> 或 <b>粘贴司机汇报</b>，给司机记下一条，选好状态标签即可。
-    每位司机的<b>当前状态</b>由他最新一条未结束的备忘自动算出，显示在名字旁并带记录时间。
+    每位司机行里的备忘条按<b>时间从早到晚</b>自动排列，后补的早时间备忘会自动插到正确位置；
+    <b>当前状态</b>由他时间最晚的一条未结束备忘自动算出，显示在名字旁并带记录时间。
     <span class="dot" style="background:var(--amber)"></span>待命
     <span class="dot" style="background:var(--violet)"></span>已通知
     <span class="dot" style="background:var(--blue)"></span>工作中
@@ -216,9 +218,12 @@
   <div class="toolbar">
     <div class="rowline">
       <div class="datetabs">
+        <button class="chipbtn" id="btnPrev">‹ 前一天</button>
+        <button class="chipbtn" id="btnYesterday">昨天</button>
         <button class="chipbtn" id="btnToday">今天</button>
         <button class="chipbtn" id="btnTomorrow">明天</button>
-        <input type="date" id="datePick" aria-label="选择日期" />
+        <button class="chipbtn" id="btnNext">后一天 ›</button>
+        <input type="date" id="datePick" aria-label="选择日期（只能选昨天到明天）" />
         <span class="summary" id="dateLabel"></span>
       </div>
       <div class="spacer"></div>
@@ -476,6 +481,10 @@ document.getElementById("cfNo").onclick = function(){
 function pad(n){ return (n<10?"0":"")+n; }
 function dstr(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function todayStr(){ return dstr(new Date()); }
+function shiftDateStr(base, delta){ var d = new Date(base+"T12:00:00"); d.setDate(d.getDate()+delta); return dstr(d); }
+/* 可查看范围：昨天、今天、明天（前后各一天） */
+function minDateStr(){ return shiftDateStr(todayStr(), -1); }
+function maxDateStr(){ return shiftDateStr(todayStr(), 1); }
 function hm(ts){ var d=new Date(ts); return pad(d.getHours())+":"+pad(d.getMinutes()); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function toast(msg){
@@ -491,24 +500,33 @@ function statusClass(s){
 }
 function statusShort(s){ return s; }
 
-/* 当天某司机的备忘，按关联时间→记录时间排序 */
+/* 备忘的排序时间：有关联时间（汇报时间）就用当天该时刻，没有则用记录时间 */
+function memoTs(m){
+  if(m.time){
+    var t = new Date(m.date+"T"+m.time+":00").getTime();
+    if(!isNaN(t)) return t;
+  }
+  return m.createdAt;
+}
+/* 当天某司机的备忘，一律按备忘时间从早到晚排序——不管以什么顺序录入，
+   后补的早时间备忘都会自动插到正确位置 */
 function dayMemos(driverId, date){
   return state.memos.filter(function(m){ return m.driverId===driverId && m.date===date; })
     .sort(function(a,b){
-      var ta = a.time || "99:99", tb = b.time || "99:99";
-      if(ta!==tb) return ta<tb?-1:1;
+      var d = memoTs(a)-memoTs(b);
+      if(d) return d;
       return a.createdAt-b.createdAt;
     });
 }
 function activeMemos(driverId, date){
   return dayMemos(driverId, date).filter(function(m){ return !m.ended; });
 }
-/* 当前状态 = 最新一条未结束备忘（按记录时间）的状态标签 */
+/* 当前状态 = 时间最晚的一条未结束备忘的状态标签（与行内排序口径一致：
+   dayMemos 已按备忘时间升序，取最后一条未结束的即可） */
 function currentOf(driverId, date){
   var act = activeMemos(driverId, date);
   if(!act.length) return null;
-  var latest = act.slice().sort(function(a,b){ return b.createdAt-a.createdAt; })[0];
-  return latest;
+  return act[act.length-1];
 }
 function hasPending(driverId, date){
   return activeMemos(driverId, date).some(function(m){ return m.status==="已通知"; });
@@ -569,14 +587,21 @@ function memoHTML(m, bad){
   return h;
 }
 function render(){
-  /* 日期按钮态 */
+  /* 日期按钮态：查看范围锁死在昨天～明天，越界一律钳回边界 */
+  var loD = minDateStr(), hiD = maxDateStr();
+  if(selDate < loD) selDate = loD;
+  if(selDate > hiD) selDate = hiD;
+  document.getElementById("btnYesterday").classList.toggle("on", selDate===loD);
   document.getElementById("btnToday").classList.toggle("on", selDate===todayStr());
-  var tm = new Date(); tm.setDate(tm.getDate()+1);
-  document.getElementById("btnTomorrow").classList.toggle("on", selDate===dstr(tm));
-  document.getElementById("datePick").value = selDate;
+  document.getElementById("btnTomorrow").classList.toggle("on", selDate===hiD);
+  document.getElementById("btnPrev").disabled = selDate<=loD;
+  document.getElementById("btnNext").disabled = selDate>=hiD;
+  var dpEl = document.getElementById("datePick");
+  dpEl.min = loD; dpEl.max = hiD; dpEl.value = selDate;
   var dl = document.getElementById("dateLabel");
   var dd = new Date(selDate+"T12:00:00");
-  dl.textContent = selDate + "（周" + "日一二三四五六"[dd.getDay()] + "）" + (selDate===todayStr()?" · 今天":"");
+  dl.textContent = selDate + "（周" + "日一二三四五六"[dd.getDay()] + "）" +
+    (selDate===loD ? " · 昨天" : selDate===todayStr() ? " · 今天" : " · 明天");
 
   /* 计数 */
   var cS=0,cP=0,cW=0,cF=0;
@@ -754,8 +779,11 @@ boardEl.addEventListener("click", function(e){
 
 /* ================= 顶部控件 ================= */
 document.getElementById("btnAdd").onclick = function(){ openMemo(null, null); };
+document.getElementById("btnPrev").onclick = function(){ selDate = shiftDateStr(selDate, -1); render(); };
+document.getElementById("btnNext").onclick = function(){ selDate = shiftDateStr(selDate, 1); render(); };
+document.getElementById("btnYesterday").onclick = function(){ selDate = minDateStr(); render(); };
 document.getElementById("btnToday").onclick = function(){ selDate = todayStr(); render(); };
-document.getElementById("btnTomorrow").onclick = function(){ var d=new Date(); d.setDate(d.getDate()+1); selDate=dstr(d); render(); };
+document.getElementById("btnTomorrow").onclick = function(){ selDate = maxDateStr(); render(); };
 document.getElementById("datePick").onchange = function(){ if(this.value){ selDate = this.value; render(); } };
 document.getElementById("filters").addEventListener("click", function(e){
   var b = e.target.closest("[data-f]"); if(!b) return;
